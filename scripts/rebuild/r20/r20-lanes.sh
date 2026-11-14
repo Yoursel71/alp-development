@@ -1,4 +1,5 @@
 #!/bin/bash
+# r51: the Calamares "Notlar" (encryption info) page sits after the keyboard page, so every install walk clicks Sonraki once more than in r50.
 # Round 20/21 rows (NET-FW-01, INSTALL-UID-01, INSTALL-CLEANUP-01; round 21 via ROUND=r21: the same lanes plus
 # the live zram/firewall lines and a 12-minute idle check of the live session, LIVE-LOCK-01). Runs as the build user; sudo only for the
 # read-only loop mounts of the disk checks. KVM with -cpu qemu64 (vm-start.sh), screenshots by QMP.
@@ -55,7 +56,7 @@ install_run() { # fw image name kur_x kur_y  (KERNEL, INITRD, APPEND from the ca
   sleep 100
   local Q="python3 $W/qmpctl.py $R"
   $Q click 58 40; sleep 1; $Q key ret; sleep 40; $Q shot i-00
-  for n in 1 2 3 4; do $Q click 1007 637; sleep 2; done; $Q shot i-04-users
+  for n in 1 2 3 4 5; do $Q click 1007 637; sleep 2; done; $Q shot i-04-users
   $Q click 424 181; sleep 1; clr "$Q"; tq "$R" "Test User"
   $Q click 424 245; sleep 1; clr "$Q"; tq "$R" "testuser"
   $Q click 424 309; sleep 1; clr "$Q"; tq "$R" "alpbahos-test"

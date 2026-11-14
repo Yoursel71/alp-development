@@ -437,7 +437,7 @@ clr() { q "$1" combo ctrl a; q "$1" key $(for i in $(seq 1 25); do echo -n "back
 cmd_kffill() { # installer up to the filled users page; the reviewer reads i-05 before kfgo
   local R=$D/KF n; tq "$R" exit; q "$R" key ret; sleep 3
   q "$R" click 58 40; sleep 1; q "$R" key ret; sleep 40; shot "$R" i-00
-  for n in 1 2 3 4; do q "$R" click 1007 637; sleep 3; shot "$R" "i-0$n"; done
+  for n in 1 2 3 4 5; do q "$R" click 1007 637; sleep 3; shot "$R" "i-0$n"; done
   # field positions of the round 33+ installer (same as install_run in r20-lanes.sh)
   q "$R" click 424 181; sleep 1; clr "$R"; tq "$R" "Test User"
   q "$R" click 424 245; sleep 1; clr "$R"; tq "$R" "testuser"
@@ -559,7 +559,7 @@ cmd_luksgui() { # INSTALL-LUKS-01 (round 50) through the real Calamares GUI: era
   fresh "$R" "$IMG" "$D/LUKSG-disk.raw"; truncate -s 30G "$IMG"; stamp "LUKSG start"
   ACCEL=kvm bash "$W/vm-start.sh" uefi "$ISO" "$R" "$IMG" virtio 6G > /dev/null; sleep 100
   q "$R" click 58 40; sleep 1; q "$R" key ret; sleep 40
-  for n in 1 2 3; do q "$R" click 1007 637; sleep 3; done; shot "$R" i-03-partition
+  for n in 1 2 3 4; do q "$R" click 1007 637; sleep 3; done; shot "$R" i-03-partition
   q "$R" click 333 449; sleep 2; q "$R" click 550 449; sleep 1; q "$R" text "$LP"; q "$R" click 777 449; sleep 1; q "$R" text "$LP"; sleep 2; shot "$R" i-03c-pass
   q "$R" click 1007 637; sleep 3
   q "$R" click 424 181; sleep 1; clr "$R"; tq "$R" "Test User"
