@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Katmanlı dağ siluetleri, uzakta ışıltılı bir güneş",
+        "Id": "alpbahOS-Daglar",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Dağlar"
+    }
+}

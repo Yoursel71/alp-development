@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Yumuşak camgöbeği ve lacivert ışık lekeleri",
+        "Id": "alpbahOS-Aurora",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Aurora"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Açık zeminli sürüm, lacivert dağlar",
+        "Id": "alpbahOS-Acik",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Açık"
+    }
+}

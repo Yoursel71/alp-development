@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Bir akış alanını izleyen ince çizgiler, ortada logo",
+        "Id": "alpbahOS-Akis",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Akış"
+    }
+}

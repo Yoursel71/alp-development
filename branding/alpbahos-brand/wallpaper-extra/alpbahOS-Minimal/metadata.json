@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Siyaha yakın zemin, parlayan dağ işareti",
+        "Id": "alpbahOS-Minimal",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Minimal"
+    }
+}

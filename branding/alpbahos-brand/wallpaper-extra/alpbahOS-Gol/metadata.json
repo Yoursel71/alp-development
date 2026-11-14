@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Yıldızlı gece, kuzey ışığı ve gölde yansıma",
+        "Id": "alpbahOS-Gol",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Göl"
+    }
+}

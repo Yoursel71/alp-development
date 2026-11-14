@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Karlı dağlar, vadide sis, kuzey ışıkları (yapay zekâ ile üretildi)",
+        "Id": "alpbahOS-AlpGecesi",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Alp Gecesi"
+    }
+}

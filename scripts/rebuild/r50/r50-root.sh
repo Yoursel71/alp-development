@@ -23,6 +23,7 @@
 #   grubroot   alpbahos-grub10-r50: GRUB-ROOT-01, /etc/grub.d/10_linux writes root=PARTUUID= (empty) for a root without a PARTUUID
 #              (LUKS/dm-crypt: /dev/mapper/luks-...) when GRUB_DISABLE_LINUX_UUID=true; now falls back to the device path
 # Usage: r50-root.sh <snapshot|remount|sddm|rtkit-user|safegfx|bootclean|desktopfix|games|grubroot|check|all>   (run as root, no chroot of r4-root may be active)
+set -euo pipefail
 export LC_ALL=C
 [ "$(id -u)" -eq 0 ] || { echo "run as root"; exit 1; }
 SB=/home/yrslf/alpbahOS/scratch-lfs-bench

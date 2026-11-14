@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Mavi saatte dağ, gölde kod ışığına dönüşen yansıma (yapay zekâ ile üretildi)",
+        "Id": "alpbahOS-YansiyanDag",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Yansıyan Dağ"
+    }
+}

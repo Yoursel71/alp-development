@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Işıklı çizgilerden oluşan dağ, solda ikonlara boş alan (yapay zekâ ile üretildi)",
+        "Id": "alpbahOS-DijitalDag",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Dijital Dağ"
+    }
+}

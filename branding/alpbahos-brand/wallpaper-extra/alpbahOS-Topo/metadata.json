@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "alpbahOS"
+            }
+        ],
+        "Description": "Kabartma haritası: lacivert zeminde camgöbeği yükselti çizgileri, tepe noktası turuncu",
+        "Id": "alpbahOS-Topo",
+        "License": "GPL-3.0-or-later",
+        "Name": "alpbahOS Topo"
+    }
+}
