@@ -167,7 +167,7 @@ fi
 install -m 644 "$LIVE_SRC/calamares/branding/branding.desc" "$LIVE/usr/share/calamares/branding/alpbahos/"
 install -m 644 "$LIVE_SRC/calamares/branding/show.qml" "$LIVE/usr/share/calamares/branding/alpbahos/"
 # INSTALLER-02: stylesheet, QML sidebar and the drivers page pictures
-for f in stylesheet.qss calamares-sidebar.qml surucu-acik.png surucu-nvidia.png; do
+for f in stylesheet.qss calamares-sidebar.qml notes-encrypt.qml surucu-acik.png surucu-nvidia.png; do   # notes-encrypt.qml: ENCRYPT-INFO-01 (r51)
     install -m 644 "$LIVE_SRC/calamares/branding/$f" "$LIVE/usr/share/calamares/branding/alpbahos/$f"
 done
 install -D -m 644 "$SELF_DIR/../../../branding/icons/hicolor/scalable/apps/alpbahos-install.svg" \
