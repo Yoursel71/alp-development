@@ -22,8 +22,9 @@ WallpaperItem {
     VideoOutput {
         id: output
         anchors.fill: parent
-        fillOutput: root.configuration.FillMode === 2
-        // 0 stretch, 1 fit, 2 crop (fillOutput)
-        endOfStreamPolicy: VideoOutput.KeepLastFrame
+        // FillMode: 0 stretch, 1 fit, 2 crop (default). Qt 6.11 VideoOutput has fillMode, not fillOutput.
+        fillMode: root.configuration.FillMode === 0 ? VideoOutput.Stretch
+                : root.configuration.FillMode === 1 ? VideoOutput.PreserveAspectFit
+                : VideoOutput.PreserveAspectCrop
     }
 }
