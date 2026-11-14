@@ -65,19 +65,28 @@ fun message_callback(text) {
 }
 Plymouth.SetMessageFunction(message_callback);
 
-# Passphrase prompt (e.g. LUKS, INSTALL-LUKS-01): prompt text and one dot per typed character, under the bar.
+# Passphrase prompt (LUKS, INSTALL-LUKS-01): Turkish hint above a rounded entry box under the bar, one dot per
+# typed character inside the box (R51 cosmetic; cryptsetup's own prompt is English).
+box = Image("box.png");
+prompt_disk = Image("prompt-disk.png");
+box_sprite = Sprite();
 prompt_sprite = Sprite();
 bullets_sprite = Sprite();
 fun password_callback(prompt, bullets) {
-  p = Image.Text(prompt, 0.831, 0.878, 0.910, 1);
+  box_x = screen_x + Math.Int((screen_w - box.GetWidth()) / 2);
+  box_y = bar_y + 70;
+  box_sprite.SetImage(box);
+  box_sprite.SetPosition(box_x, box_y, 12);
+  p = prompt_disk;
   prompt_sprite.SetImage(p);
-  prompt_sprite.SetPosition(screen_x + Math.Int((screen_w - p.GetWidth()) / 2), bar_y + 32, 12);
+  prompt_sprite.SetPosition(screen_x + Math.Int((screen_w - p.GetWidth()) / 2), box_y - 12 - p.GetHeight(), 12);
   dots = "";
   for (i = 0; i < bullets; i++) dots += "●";
   if (dots == "") dots = " ";
   b = Image.Text(dots, 0.329, 0.839, 1, 1);
   bullets_sprite.SetImage(b);
-  bullets_sprite.SetPosition(screen_x + Math.Int((screen_w - b.GetWidth()) / 2), bar_y + 32 + p.GetHeight() + 12, 12);
+  bullets_sprite.SetPosition(box_x + 18, box_y + Math.Int((box.GetHeight() - b.GetHeight()) / 2), 13);
+  box_sprite.SetOpacity(1);
   prompt_sprite.SetOpacity(1);
   bullets_sprite.SetOpacity(1);
 }
@@ -87,10 +96,12 @@ fun question_callback(prompt, entry) {
   password_callback(prompt, 0);
   e = Image.Text(entry, 0.957, 0.973, 0.984, 1);
   bullets_sprite.SetImage(e);
+  bullets_sprite.SetPosition(screen_x + Math.Int((screen_w - box.GetWidth()) / 2) + 18, bar_y + 70 + Math.Int((box.GetHeight() - e.GetHeight()) / 2), 13);
 }
 Plymouth.SetDisplayQuestionFunction(question_callback);
 
 fun normal_callback() {
+  box_sprite.SetOpacity(0);
   prompt_sprite.SetOpacity(0);
   bullets_sprite.SetOpacity(0);
 }

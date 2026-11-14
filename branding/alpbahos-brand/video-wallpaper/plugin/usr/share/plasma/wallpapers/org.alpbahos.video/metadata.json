@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [{"Name": "alpbahOS"}],
+        "Category": "",
+        "Description": "Looping video wallpaper (muted)",
+        "Description[tr]": "Döngüde oynayan sessiz video duvar kâğıdı",
+        "Icon": "video-x-generic",
+        "Id": "org.alpbahos.video",
+        "License": "GPL-2.0-or-later",
+        "Name": "Video wallpaper",
+        "Name[tr]": "Video duvar kâğıdı"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

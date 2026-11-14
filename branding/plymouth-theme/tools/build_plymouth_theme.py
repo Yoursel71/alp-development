@@ -50,6 +50,15 @@ def bar_png(path, colour):
     big.resize((BAR_W, BAR_H), Image.LANCZOS).save(path, optimize=True)
 
 
+def box_png(path, w=420, h=46):
+    s = 4
+    big = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    d.rounded_rectangle([0, 0, w * s - 1, h * s - 1], radius=10 * s, fill=CYAN + (255,))
+    d.rounded_rectangle([2 * s, 2 * s, w * s - 1 - 2 * s, h * s - 1 - 2 * s], radius=8 * s, fill=(17, 23, 28, 255))
+    big.resize((w, h), Image.LANCZOS).save(path, optimize=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inter-dir", required=True)
@@ -77,6 +86,10 @@ def main():
     jbm = ImageFont.truetype(os.path.join(a.jbm_dir, "JetBrainsMono-Regular.ttf"), LABEL_PX)
     for name, text in [("boot", "Başlatılıyor"), ("shutdown", "Kapatılıyor"), ("reboot", "Yeniden başlatılıyor")]:
         text_png(os.path.join(OUT, f"label-{name}.png"), [(text, MUTED)], jbm)
+    # R51 cosmetic: Turkish passphrase prompt on a rounded entry box (dracut/cryptsetup asks in English).
+    jbm_p = ImageFont.truetype(os.path.join(a.jbm_dir, "JetBrainsMono-Regular.ttf"), 16)
+    text_png(os.path.join(OUT, "prompt-disk.png"), [("Diski açmak için parolayı yaz, sonra Enter", STRONG)], jbm_p)
+    box_png(os.path.join(OUT, "box.png"))
     bar_png(os.path.join(OUT, "track.png"), TRACK)
     bar_png(os.path.join(OUT, "fill.png"), CYAN)
 
