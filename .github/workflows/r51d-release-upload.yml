@@ -1,0 +1,45 @@
+name: r51d release dosyalarini yukle
+on:
+  push:
+    branches: [r51d-release-upload-20261125]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: beta-0.9-r51d-rebuilt-20261125
+      ISO: alpbahos-r51d-rebuilt-2026-11-25.iso
+    steps:
+      - name: Hazirlik
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          sudo apt-get update -qq
+          sudo apt-get install -y xdelta3
+          df -h .
+      - name: Onceki ISO ve fark dosyasi
+        run: |
+          mkdir baseline
+          gh release download beta-0.9-r50d --pattern 'alpbahos-beta-0.9-r50d.iso.part*' --dir baseline
+          cat baseline/*.part* > baseline.iso
+          rm -rf baseline
+          echo '81e914dea67936212024b6a686445dc2a611821b24e5e18e006073aed495e5ec  baseline.iso' | sha256sum -c -
+          gh release download "$TAG" --pattern SHA256SUMS.parts.txt
+          gh api "repos/$GH_REPO/git/blobs/24c821cbf064ca51e35a3e5fcde9c00f52fcf11a" --jq .content | base64 --decode > r51d-from-r50d.xdelta
+      - name: Ayni ISO dosyasini olustur ve dogrula
+        run: |
+          xdelta3 -d -B 1073741824 -s baseline.iso r51d-from-r50d.xdelta "$ISO"
+          echo "b46af26dbe8263697c997c87756ce6bcd15c63a9f701c654062b605d6fa09177  $ISO" | sha256sum -c -
+          rm baseline.iso
+          split -b 1900M -d -a 2 "$ISO" "$ISO.part"
+          sha256sum -c SHA256SUMS.parts.txt
+      - name: Release dosyalarini yukle
+        run: |
+          gh release upload "$TAG" "$ISO".part* --clobber
+          gh release view "$TAG" --json assets --jq '.assets[] | [.name,.size,.digest] | @tsv'
