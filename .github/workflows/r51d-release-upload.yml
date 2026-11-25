@@ -46,8 +46,7 @@ jobs:
           expected = {'alpbahos-r51d-rebuilt-2026-11-25.iso.part00': {'sha': '6c9e297372253ba7004ceb83e7f8ec6caaaaa0d023e6a34a65d8da2baa3eae39', 'size': 1992294400}, 'alpbahos-r51d-rebuilt-2026-11-25.iso.part01': {'sha': '0913f08697948183b2bede62c7274cefffe7ead8da7046bffa590e5031a2bb0f', 'size': 1992294400}, 'alpbahos-r51d-rebuilt-2026-11-25.iso.part02': {'sha': 'c98b1431cb7ca5800ecf7efb47e7711a84c5ff3cb0a334f04c7317a8b2f904b4', 'size': 1992294400}, 'alpbahos-r51d-rebuilt-2026-11-25.iso.part03': {'sha': '3ea9281df45412bff84ac7d057f285f4dfd47bbb2e320b745fa332426294e9dd', 'size': 242073600}}
           repo = os.environ['GH_REPO']
           tag = os.environ['TAG']
-          release = json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/releases/tags/{tag}']))
-          release_id = release['id']
+          release_id = 458317392  # Draft releases are hidden from the tag lookup endpoint
           def assets():
               return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/releases/{release_id}/assets']))
           def upload(item):
