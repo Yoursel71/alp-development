@@ -30,7 +30,7 @@ jobs:
           gh release download "$BASE_TAG" --pattern 'alpbahos-r51d-rebuilt-2026-11-25.iso.part*' --dir baseline
           cat baseline/*.part* > baseline.iso
           echo 'b46af26dbe8263697c997c87756ce6bcd15c63a9f701c654062b605d6fa09177  baseline.iso' | sha256sum -c -
-          for blob in f5221bb2e1780fe6bd120e79cf311409efedbaa9 8482885bf388db931c087e221fd6e8674a21b2ff 5d62c18bafa3dd4e0c4b57146505f8560789ec95; do
+          for blob in f5221bb2e1780fe6bd120e79cf311409efedbaa9 8482885bf388db931c087e221fd6e8674a21b2ff 5d62c18bafa3dd4e0c4b57146505f8560789ec95 8070ce4efa3362f0f26f29368031ca1be178beb1 6762e74de0f1b8b2dd4b5bb9454d6e53b7642469; do
             gh api "repos/$GH_REPO/git/blobs/$blob" --jq .content | base64 --decode >> r52.vcdiff
           done
       - name: Ayni ISO dosyasini olustur ve dogrula
