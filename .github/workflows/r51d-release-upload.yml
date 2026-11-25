@@ -1,45 +1,49 @@
-name: r51d release dosyalarini yukle
+name: r51d yukleme bitince yayinla
 on:
   push:
     branches: [r51d-release-upload-20261125]
 permissions:
   contents: write
 jobs:
-  upload:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: beta-0.9-r51d-rebuilt-20261125
-      ISO: alpbahos-r51d-rebuilt-2026-11-25.iso
     steps:
-      - name: Hazirlik
+      - name: Sunucudaki yuklemeyi bekle
+        shell: bash
         run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
-          sudo apt-get update -qq
-          sudo apt-get install -y xdelta3
-          df -h .
-      - name: Onceki ISO ve fark dosyasi
+          while true; do
+            if ! result=$(gh api "repos/$GH_REPO/actions/runs/45649018906" --jq '[.status,.conclusion] | @tsv'); then
+              sleep 15
+              continue
+            fi
+            if [[ "$result" == completed* ]]; then
+              [[ "$result" == *success ]] || { echo "Yukleme basarisiz: $result"; exit 1; }
+              break
+            fi
+            echo "$result"
+            sleep 15
+          done
+      - name: Dosyalari dogrula ve yayinla
+        shell: bash
         run: |
-          mkdir baseline
-          gh release download beta-0.9-r50d --pattern 'alpbahos-beta-0.9-r50d.iso.part*' --dir baseline
-          cat baseline/*.part* > baseline.iso
-          rm -rf baseline
-          echo '81e914dea67936212024b6a686445dc2a611821b24e5e18e006073aed495e5ec  baseline.iso' | sha256sum -c -
-          gh release download "$TAG" --pattern SHA256SUMS.parts.txt
-          gh api "repos/$GH_REPO/git/blobs/24c821cbf064ca51e35a3e5fcde9c00f52fcf11a" --jq .content | base64 --decode > r51d-from-r50d.xdelta
-      - name: Ayni ISO dosyasini olustur ve dogrula
-        run: |
-          xdelta3 -d -B 1073741824 -s baseline.iso r51d-from-r50d.xdelta "$ISO"
-          echo "b46af26dbe8263697c997c87756ce6bcd15c63a9f701c654062b605d6fa09177  $ISO" | sha256sum -c -
-          rm baseline.iso
-          split -b 1900M -d -a 2 "$ISO" "$ISO.part"
-          sha256sum -c SHA256SUMS.parts.txt
-      - name: Release dosyalarini yukle
-        run: |
-          gh release upload "$TAG" "$ISO".part* --clobber
-          gh release view "$TAG" --json assets --jq '.assets[] | [.name,.size,.digest] | @tsv'
+          gh release view "$TAG" --json assets > assets.json
+          python3 - <<'PYCODE'
+          import json
+          expected = {'alpbahos-r51d-rebuilt-2026-11-25.iso.part00': {'sha': '6c9e297372253ba7004ceb83e7f8ec6caaaaa0d023e6a34a65d8da2baa3eae39', 'size': 1992294400}, 'alpbahos-r51d-rebuilt-2026-11-25.iso.part01': {'sha': '0913f08697948183b2bede62c7274cefffe7ead8da7046bffa590e5031a2bb0f', 'size': 1992294400}, 'alpbahos-r51d-rebuilt-2026-11-25.iso.part02': {'sha': 'c98b1431cb7ca5800ecf7efb47e7711a84c5ff3cb0a334f04c7317a8b2f904b4', 'size': 1992294400}, 'alpbahos-r51d-rebuilt-2026-11-25.iso.part03': {'sha': '3ea9281df45412bff84ac7d057f285f4dfd47bbb2e320b745fa332426294e9dd', 'size': 242073600}}
+          assets = {a['name']: a for a in json.load(open('assets.json'))['assets']}
+          for name, wanted in expected.items():
+              actual = assets[name]
+              assert actual['state'] == 'uploaded', name
+              assert actual['size'] == wanted['size'], name
+              assert actual['digest'] == 'sha256:' + wanted['sha'], name
+          for name in ['birlestir.sh', 'birlestir.bat', 'SHA256SUMS.parts.txt', 'alpbahos-r51d-rebuilt-2026-11-25.iso.sha256']:
+              assert assets[name]['state'] == 'uploaded', name
+          print('Dort parcanin uzak SHA256 degerleri dogrulandi')
+          PYCODE
+          gh release edit "$TAG" --draft=false --prerelease --latest=false
+          gh release view "$TAG" --json isDraft,url --jq '{isDraft,url}'
