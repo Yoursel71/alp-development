@@ -1,0 +1,104 @@
+name: r52 otomatik yukle ve yayinla
+on:
+  push:
+    branches: [r52-release-upload-20261125]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: beta-0.9-r52-all-fixes-20261125
+      BASE_TAG: beta-0.9-r51d-rebuilt-20261125
+      ISO: alpbahos-r52-all-fixes-2026-11-25.iso
+    steps:
+      - name: Hazirlik
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          sudo apt-get update -qq
+          sudo apt-get install -y xdelta3
+          df -h .
+      - name: Onceki ISO ve fark dosyasi
+        run: |
+          mkdir baseline
+          gh release download "$BASE_TAG" --pattern 'alpbahos-r51d-rebuilt-2026-11-25.iso.part*' --dir baseline
+          cat baseline/*.part* > baseline.iso
+          echo 'b46af26dbe8263697c997c87756ce6bcd15c63a9f701c654062b605d6fa09177  baseline.iso' | sha256sum -c -
+          for blob in f5221bb2e1780fe6bd120e79cf311409efedbaa9 8482885bf388db931c087e221fd6e8674a21b2ff 5d62c18bafa3dd4e0c4b57146505f8560789ec95; do
+            gh api "repos/$GH_REPO/git/blobs/$blob" --jq .content | base64 --decode >> r52.vcdiff
+          done
+      - name: Ayni ISO dosyasini olustur ve dogrula
+        run: |
+          xdelta3 -d -B 1073741824 -s baseline.iso r52.vcdiff "$ISO"
+          echo '8fa59229920288cc3d481ceedf667db3537943d28ef80e187727330a5ac0d0d9  '"$ISO" | sha256sum -c -
+          split -b 1900M -d -a 2 "$ISO" "$ISO.part"
+          sha256sum "$ISO.part"* > SHA256SUMS.parts.txt
+          sha256sum "$ISO" > "$ISO.sha256"
+          cat > birlestir.sh <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+          name=alpbahos-r52-all-fixes-2026-11-25.iso
+          sha256sum -c SHA256SUMS.parts.txt
+          cat "$name.part00" "$name.part01" "$name.part02" "$name.part03" > "$name.tmp"
+          mv -- "$name.tmp" "$name"
+          sha256sum -c "$name.sha256"
+          SH
+          cat > birlestir.bat <<'BAT'
+          @echo off
+          set ISO=alpbahos-r52-all-fixes-2026-11-25.iso
+          copy /b "%ISO%.part00"+"%ISO%.part01"+"%ISO%.part02"+"%ISO%.part03" "%ISO%"
+          if errorlevel 1 exit /b 1
+          powershell -NoProfile -Command "$h=(Get-FileHash -Algorithm SHA256 -LiteralPath '%ISO%').Hash; if($h -ne '8fa59229920288cc3d481ceedf667db3537943d28ef80e187727330a5ac0d0d9'){Write-Host 'SHA256 UYUSMUYOR'; exit 1}; Write-Host 'ISO hazir, SHA256 dogrulandi'"
+          BAT
+          chmod +x birlestir.sh
+          cat > release-notes.md <<'NOTES'
+          alpbahOS 0.9 Beta R52 — 25 Kasım 2026
+          
+          Bu yeniden oluşturulmuş kurulum ISO’su aşağıdaki düzeltmeleri içerir:
+          
+          - Windows bulunan uygun UEFI/GPT disklerde “Windows’un yanına kur” seçeneği görünür; gerekli koşullar sağlanmıyorsa nedenini açıklayarak pasif kalır.
+          - Alp duvar kâğıtları 3840×2160 PNG olarak sunulur ve küçük önizlemeleri bulunur.
+          - İmzalı, işlemi geri alabilen sistem güncelleyicisi kurulum medyasında hazır gelir. Mevcut Alp kurulumları için güncelleme paketi ayrıca `system-updates-v1` yayınında bulunur.
+          
+          Duvar kâğıtları 4K’dır; kaynaklarda doğal 8K dosya yoktur. Bu ISO R4 sistem kökünden yeniden üretildi; 1:1 aynı ISO değildir.
+          
+          SHA-256: `8fa59229920288cc3d481ceedf667db3537943d28ef80e187727330a5ac0d0d9`
+          NOTES
+      - name: Release dosyalarini yukle
+        run: |
+          python3 - <<'UPLOAD'
+          import concurrent.futures, hashlib, json, os, pathlib, subprocess, time
+          repo=os.environ['GH_REPO']; tag=os.environ['TAG']; release_id=458402145
+          names=[p.name for p in pathlib.Path('.').glob(os.environ['ISO']+'.part*')]
+          names += [os.environ['ISO']+'.sha256','SHA256SUMS.parts.txt','birlestir.sh','birlestir.bat','release-notes.md']
+          expected={}
+          for name in names:
+              data=pathlib.Path(name).read_bytes()
+              expected[name]={'sha':hashlib.sha256(data).hexdigest(),'size':len(data)}
+          def assets(): return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/releases/{release_id}/assets']))
+          def upload(item):
+              name,wanted=item
+              for attempt in range(5):
+                  matches=[a for a in assets() if a['name']==name]
+                  if matches:
+                      a=matches[0]
+                      if a['state']=='uploaded' and a['size']==wanted['size'] and a.get('digest')=='sha256:'+wanted['sha']:
+                          print('Verified:',name,flush=True); return
+                      subprocess.run(['gh','api','--method','DELETE',f"repos/{repo}/releases/assets/{a['id']}"],check=True)
+                  if subprocess.run(['gh','release','upload',tag,name]).returncode==0: continue
+                  time.sleep(5)
+              raise RuntimeError('Could not upload '+name)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool: list(pool.map(upload,expected.items()))
+          for name,wanted in expected.items():
+              a=next(a for a in assets() if a['name']==name)
+              assert a['state']=='uploaded' and a['size']==wanted['size'] and a['digest']=='sha256:'+wanted['sha'],name
+          subprocess.run(['gh','release','edit',tag,'--draft=false','--prerelease','--latest=false'],check=True)
+          print('Published:',tag,flush=True)
+          UPLOAD
