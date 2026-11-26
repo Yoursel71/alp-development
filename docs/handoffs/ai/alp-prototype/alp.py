@@ -4878,4 +4878,11 @@ if __name__ == "__main__":
         raise SystemExit(_drop_helper_main(sys.argv[2:]))
     if len(sys.argv) > 1 and sys.argv[1] == _AS_USER_FLAG:
         raise SystemExit(_as_user_main(sys.argv[2:]))
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (KeyboardInterrupt, EOFError):
+        # Ctrl+C / Ctrl+D (ALP-CTRLC-01): no Python traceback. A transaction that was running has already been
+        # rolled back by _transaction (it catches BaseException); nothing half-written is left.
+        SPINNER.stop()
+        sys.__stderr__.write("\nalp: iptal edildi, hiçbir şey değiştirilmedi.\n")
+        raise SystemExit(130)
