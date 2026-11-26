@@ -1,48 +1,27 @@
 # Sürüm durumu ve yol haritası
 
-alpbahOS beta aşamasında: Beta 0.9 test ISO'ları GitHub'da ön sürüm olarak yayımlanıyor (R52, 25 Kasım 2026); en yeni test ISO'su R53c, 26 Kasım 2026'dan beri Internet Archive'da: <https://archive.org/details/alpbahos-beta-0.9-r53c>. Kararlı sürüm henüz yok. Aşağıdaki bilgilerin bir kısmı 12 Kasım 2026 tarihli doğrulama kayıtlarından; R53 notları için depodaki `docs/verification/round-53-2026-11-25/` kaydına bak.
+alpbahOS **Beta 0.9** aşamasında. En yeni test ISO'su **R53c** (26 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c). Aynı ISO GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126) olarak parçalar halinde de var. Kararlı sürüm henüz yok. Her turun test kaydı depodaki [docs/verification](https://github.com/Yoursel71/alpbahOS/tree/main/docs/verification) klasöründe.
 
-## Denenenler
+## Çalışanlar
 
-| Alan | Sonuç ve sınır |
+| Alan | Durum |
 | --- | --- |
-| Canlı masaüstü | BIOS ve UEFI sanal makinelerinde açıldı. Bir UEFI gerçek bilgisayarda USB ve canlı masaüstü de denendi. |
-| Kurulum | BIOS ve UEFI sanal disk kurulumları geçti. Bir gerçek bilgisayarda UEFI kurulum denendi; Windows ile çift önyükleme doğrulanmadı. |
-| 4 GiB RAM | Sanal makinede çalışma denendi; 4 GiB gerçek cihaz performansı henüz doğrulanmadı. |
-| Hoş Geldin | Test imajında tema ve yerleşim akışları denendi; yeni ekranın son tasarımı seçilmedi. |
-| Ağ | Gerçek bilgisayarda kablolu ağ ve sanal ortamda HTTPS denendi. Gerçek Wi-Fi testi açık. |
-| Yazıcı | r44'te ağ keşfi ve yazıcı yönetimi testi başarısız; sorun araştırılıyor. |
+| Canlı USB ve kurulum | BIOS ve UEFI, MSDOS ve GPT disklerde kurulum her turda sanal makinede test ediliyor. Gerçek bilgisayarda (Ryzen 7 5700, RTX 5060) USB açılışı ve kurulum yapıldı; sahibi bu kurulumu günlük kullanıyor. |
+| Windows'un yanına kurulum | UEFI/GPT disklerde kurulum programında var (R52); sanal makinede test edildi. |
+| Disk şifreleme (LUKS) | Kurulum programında şifreleme sayfası, açılışta Türkçe parola ekranı; sanal makinede test edildi. |
+| NVIDIA | `alp install nvidia` ile kapalı kaynak sürücü; gerçek RTX 5060'ta Plasma Wayland, oyunlar, uyku/uyanma. |
+| Ses ve Bluetooth | Ses, Bluetooth hoparlör ve kulaklık (R53) gerçek bilgisayarda çalışıyor. |
+| Uygulamalar | Firefox, LibreOffice, VLC hazır gelir; diğer uygulamalar Flathub'dan (`alp install` önerir). Steam gerçek bilgisayarda kullanılıyor. |
+| Sistem güncellemeleri | İmzalı ve geri alınabilir sistem güncelleyicisi (R52). |
+| Yazdırma | Ağ yazıcısı keşfi ve yazdırma sanal makine testlerinden geçiyor. |
+| Bellek | 4 GiB sanal makinede masaüstü boştayken yaklaşık 900 MiB. |
 
-## Planlanan ve henüz doğrulanmayanlar
+## Sıradaki işler
 
-- **Secure Boot:** İmzalama daha sonraki çalışma; şu an desteklenmiyor.
-- **Steam ve Bottles:** Planlanıyor; geçerli uçtan uca testleri henüz yok.
-- **LUKS ve Windows ile çift önyükleme:** Kurulum hedefleri; henüz doğrulanmadı.
-- **Paket güncelleme ve kurtarma:** Genel kullanıma uygun uçtan uca doğrulama tamamlanmadı.
-- **Gerçek donanım kapsamı:** Wi-Fi, yazıcı ve farklı cihazlar için testler açık.
+- **Secure Boot:** imzalama henüz yok; Secure Boot kapalı açılmalı.
+- **Gerçek donanım:** Wi-Fi kartı, gerçek yazıcı ve Windows'un yanına gerçek kurulum testleri.
+- **Medya:** NVIDIA ile donanım video çözme, ekran kaydı için H.264 kodlayıcı.
+- **Dosyalar:** Dolphin'de telefon (MTP), Windows paylaşımları (SMB) ve SFTP.
+- **Paketler:** R53'ün ek dosyalarının `alp` paketlerine dönüşmesi.
 
-## Kaynaklar
-
-Ana plan ve geliştirme kayıtları proje deposundadır: [MASTER_PLAN.md](https://github.com/Yoursel71/alpbahOS/blob/main/docs/MASTER_PLAN.md), [doğrulama kayıtları](https://github.com/Yoursel71/alpbahOS/tree/main/docs/verification). Depodaki `main` dalı yerel test kayıtlarından daha eski olabilir.
-
-## Geliştirme adımları ne anlama geliyor?
-
-### Temel sistem ve masaüstü
-
-Sistem LFS/BLFS 13.1 temeli üzerinde kaynak koddan oluşturuluyor. Plasma masaüstünün açılması ve test uygulamalarının başlatılması belirli imajlarda kontrol edildi. Bir uygulamanın açılması, tüm dosya türleri ve donanımlarda sorunsuz çalıştığını tek başına kanıtlamaz.
-
-### Canlı USB ve kurulum
-
-Canlı imajın açılması, yükleyicinin sanal diske yazması ve kurulan sistemin açılması ayrı testlerdir. 11 Kasım'da bir UEFI gerçek bilgisayarda USB açılışı ve kurulum da yapıldı. Windows ile aynı sistemde çift önyükleme ve şifreli kurulum ise ayrıca doğrulanmayı bekliyor.
-
-### Uygulamalar ve paketler
-
-Firefox, LibreOffice ve VLC ilk gerçek cihaz testinde açıldı; aynı testte Firefox'un görsel seçerken kapanması gibi sorunlar da kaydedildi ve ilgili düzeltmeler daha sonra test görüntülerine taşındı. `alp` katalog doğrulaması ve bazı temel komutlar r36'da denendi; Discover ve uzak katalogdan güncelleme için uçtan uca testler açık.
-
-### Çevre birimleri
-
-Kablolu ağ gerçek cihazda, ağ yazdırma bileşenleri ise sanal makinede denendi. r44'te ağ yazıcısı keşfi başarısız olduğundan gerçek yazıcı desteği tamamlanmış sayılmıyor. Gerçek Wi-Fi testi de açık.
-
-## Sürüm yayımlanmadan önce
-
-Bir test imajının bulunması ile herkesin kullanabileceği bir sürümün yayımlanması farklı durumlardır. Projenin açık işleri; cihaz çeşitliliğini artırmak, kurulumu ve kurtarmayı doğrulamak, paket ve sürücü akışlarını sınamak ve sonuçları kaydetmektir. Sürüm duyurusu ve resmî ISO bağlantısı hazır olduğunda ayrıca paylaşılacaktır.
+Ayrıntılı iş listesi: [BACKLOG.md](https://github.com/Yoursel71/alpbahOS/blob/main/docs/BACKLOG.md). Ana plan: [MASTER_PLAN.md](https://github.com/Yoursel71/alpbahOS/blob/main/docs/MASTER_PLAN.md).

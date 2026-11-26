@@ -10,11 +10,11 @@ alpbahOS is a Turkish desktop Linux system built from Linux From Scratch (LFS) f
 
 ## Status
 
-alpbahOS is a **beta**; there is no stable release yet. The newest test ISO (R53c) is on the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c) as one file; older ones are GitHub *pre-releases*.
+alpbahOS is a **beta**; there is no stable release yet. Test ISOs are GitHub *pre-releases*; the newest (R53c) is also on the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c) as one file.
 
 | Round | Date | What changed |
 |---|---|---|
-| [R53c](https://archive.org/details/alpbahos-beta-0.9-r53c) (Internet Archive; QEMU PASS, real PC not yet) | 2026-11-26 | File previews (KIO thumbnails), Bluetooth audio (PipeWire bluez5 + SBC), CJK fonts, Bash with ble.sh as the default shell, installer writes the host name, fastfetch brand logo, sharper 1080p wallpapers, `ssh`, `lspci`, `lsusb`, `nano`, `htop`, exFAT tools |
+| [R53c](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126) ([Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c)) | 2026-11-26 | File previews (KIO thumbnails), Bluetooth audio (PipeWire bluez5 + SBC), CJK fonts, Bash with ble.sh as the default shell, installer writes the host name, fastfetch brand logo, sharper 1080p wallpapers, `ssh`, `lspci`, `lsusb`, `nano`, `htop`, exFAT tools |
 | [R52](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r52-all-fixes-20261125) | 2026-11-25 | "Install alongside Windows" on UEFI/GPT disks, lossless 4K wallpapers, signed system updater |
 | [R51d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r51d-rebuilt-20261125) | 2026-11-25 | Video wallpapers, disk encryption page in the installer, Turkish Plymouth passphrase box |
 | [R50d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r50d) | 2026-11-14 | Fixes for the real-PC freeze, NVIDIA after install, MirazParted, safe-graphics boot entry |
@@ -30,7 +30,7 @@ alpbahOS is a **beta**; there is no stable release yet. The newest test ISO (R53
 
 1. Download the newest ISO from the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c): `alpbahos-beta-0.9-2026-11-25-r53c.iso` (6.3 GB, one file; there is also a torrent link).
 2. Check the file: `sha256sum alpbahos-beta-0.9-2026-11-25-r53c.iso` must print `877465bc8102d0433d2322e64531558572b5a1d7c1be05ae4c1e2b2fce2c29bf` (also in the `.sha256` file next to it).
-3. Older rounds (R52 and before) are GitHub [pre-releases](https://github.com/Yoursel71/alpbahOS/releases), split into ~1.9 GB parts: download every `.part` file, join them (`cat alpbahos-*.iso.part* > alpbahos.iso`, or `birlestir.bat` on Windows) and check the `.sha256`.
+3. Or use the GitHub [pre-release](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126): the ISO is split into ~1.9 GB parts there; download every `.part` file and run `birlestir.sh` (Linux) or `birlestir.bat` (Windows), which joins and checks them. Older rounds: [all releases](https://github.com/Yoursel71/alpbahOS/releases).
 4. Write it to a USB stick (for example with Ventoy or KDE ISO Image Writer) and boot from it. Secure Boot must be off.
 5. Start the installer from the desktop. Back up your data first; the installer can erase or resize disks.
 

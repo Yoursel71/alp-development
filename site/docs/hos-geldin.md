@@ -1,6 +1,6 @@
 # Hoş Geldin ekranı ve temalar
 
-İlk açılıştaki Hoş Geldin ekranı, masaüstünün başlangıç görünümünü seçmeye yardımcı olur. Ekranın son tasarımı geliştirme aşamasındadır.
+İlk açılıştaki Hoş Geldin ekranı, masaüstünün başlangıç görünümünü seçmeye yardımcı olur.
 
 ## Tema seçimi
 
@@ -11,13 +11,13 @@
 
 ## Görünüm ve görev çubuğu
 
-Hoş Geldin ekranında Solid veya Glass görünümü ve görev çubuğunun yerleşimi seçilebilir. Solid varsayılandır. Glass için performans cihaz ve test koşullarına göre değişebilir; genel bir performans garantisi verilmez.
+Hoş Geldin ekranında Solid veya Glass görünümü ve görev çubuğunun yerleşimi seçilebilir. Solid varsayılandır. Glass saydam ve bulanık bir görünümdür; eski ekran kartlarında Solid daha akıcıdır.
 
 ![Atatürk temalı alpbahOS masaüstü](/images/screens/03-masaustu-ataturk.webp)
 
 ## Ayarları değiştirme
 
-Masaüstü ayarları KDE Sistem Ayarları üzerinden de düzenlenebilir. Hoş Geldin ekranının yeni tasarımı test görsellerinde gösterilir; son sürüme girecek tasarım henüz kesinleşmemiştir.
+Masaüstü ayarları KDE Sistem Ayarları üzerinden de düzenlenebilir.
 
 ## İlk açılışta ne seçilir?
 
@@ -37,4 +37,4 @@ Bu tema Atatürk portreli duvar kâğıdını seçilebilir bir alternatif olarak
 
 ## Yerleşimden memnun kalmazsam?
 
-KDE Plasma'nın Sistem Ayarları ve görev çubuğu ayarları, görünümü daha sonra değiştirmek için kullanılabilir. Ayarların adları ve ekrandaki sıralama geliştirme sürümleri arasında değişebilir. Hoş Geldin ekranını yeniden açma akışı sanal makinede denenmiştir; yeni tasarımın ayrıntıları henüz kesinleşmedi.
+KDE Plasma'nın Sistem Ayarları ve görev çubuğu ayarları, görünümü daha sonra değiştirmek için kullanılabilir. Hoş Geldin ekranını uygulama menüsünden istediğin zaman yeniden açabilirsin.

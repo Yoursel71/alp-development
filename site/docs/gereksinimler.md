@@ -1,34 +1,21 @@
 # Sistem gereksinimleri
 
-alpbahOS, daha eski x86_64 bilgisayarları da hedefler. Kesin son kullanıcı gereksinimleri donanım testleri tamamlandığında yayımlanacaktır.
+## Önerilen
 
-## İşlemci ve bellek
+- **İşlemci:** 64 bit x86 (x86_64) işlemci.
+- **Bellek:** 4 GiB RAM veya fazlası. 4 GiB'lık sanal makinede masaüstü boştayken yaklaşık 900 MiB kullanıyor; tarayıcı ve büyük belgeler daha fazla ister.
+- **USB bellek:** en az 8 GB (ISO 6,3 GB).
+- **Açılış:** BIOS veya UEFI. Secure Boot kapalı olmalı.
 
-- **İşlemci:** x86_64 mimarisi hedefleniyor.
-- **Bellek:** 4 GiB RAM tasarım hedefidir. 4 GiB ayrılmış bir sanal makinede masaüstü ve kurulum testleri çalıştı.
-- **Depolama ve USB:** Kesin minimum kapasite henüz belirlenmedi; ISO ve kullanılacak uygulamalar alan ihtiyacını etkiler.
+## Ekran kartı
 
-::: tip 4 GiB hakkında
-Sanal makine sonucu, 4 GiB RAM'li her gerçek bilgisayarda yeterli performans alınacağını kanıtlamaz. Gerçek donanımda düşük bellek testi henüz tamamlanmadı.
-:::
+- **Intel ve AMD:** açık kaynak sürücülerle hazır gelir.
+- **NVIDIA:** `sudo alp install nvidia` ile ya da kurulumdaki sürücü sayfasından kapalı kaynak sürücü kurulur. RTX 5060 ile gerçek bilgisayarda Plasma Wayland ve oyunlar çalışıyor.
 
-## Açılış ve grafik
+## Ağ
 
-BIOS ve UEFI hedefleniyor; Secure Boot imzalama henüz uygulanmadı. Ekran kartı, ağ ve diğer sürücüler donanıma göre farklı davranabilir. Örneğin gerçek bilgisayar testindeki RTX 5060 görüntü verdi, fakat o testte GPU hızlandırması çalışmadı.
+Kablolu ağ gerçek bilgisayarda çalışıyor. NetworkManager ve kablosuz ağ bileşenleri sistemde var; gerçek bir Wi-Fi kartıyla test kaydı henüz yok.
 
-## Testte görülen değerler
+## Okul bilgisayarları için
 
-12 Kasım tarihli r44 testinde 4 GiB bellek ayrılmış bir QEMU sanal makinesi ile canlı ve kurulu sistem kontrolleri yapıldı. B2 testinde boşta kullanılan bellek yaklaşık 944 MiB olarak kaydedildi. Bu yalnızca ilgili ölçümün ve test ortamının sonucudur; tarayıcı, açık belgeler, grafik efektleri ve farklı donanımlar toplam bellek ihtiyacını değiştirir.
-
-Proje planında boşta 1 GiB veya daha az bellek kullanımı hedefi bulunur. Bazı test ölçümleri bu hedefin üzerine çıktığı için bunu her durumda karşılanan bir garanti olarak değerlendirme.
-
-## Gerçek cihazlarda dikkat edilmesi gerekenler
-
-- **Grafik:** Çözünürlük ve hızlandırma ekran kartı ile sürücüye bağlıdır. İlk gerçek bilgisayar denemesinde görüntü alınmasına rağmen RTX 5060 üzerinde GPU hızlandırması çalışmadı.
-- **Ağ:** Kablolu bağlantı bir gerçek bilgisayarda denendi; gerçek Wi-Fi testi açık.
-- **Depolama:** Kurulumun sığacağı asgari disk alanı henüz yayımlanmadı. Mevcut veriler için yedek alanını da planla.
-- **Açılış:** BIOS ve UEFI sanal makine testleri vardır; Secure Boot imzalama henüz hazır değil.
-
-## Okul bilgisayarları için değerlendirme
-
-Birden çok kullanıcı hesabı, oturum kilidi ve belge açıp kaydetme akışları proje test planında yer alır. Bir okul laboratuvarında kullanıma karar vermeden önce kendi donanımında, ağında ve ihtiyaç duyduğun çevre birimleriyle test edilmesi gerekir. Merkezi yönetim ve belirli okul yazılımlarına uyumluluk bu belgelerde doğrulanmadı.
+Birden çok kullanıcı hesabı, oturum kilidi ve Türkçe arayüz hazır gelir. Bir laboratuvara kurmadan önce bir bilgisayarda kendi ağın ve çevre birimlerinle denemen iyi olur.

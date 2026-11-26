@@ -16,7 +16,7 @@ title: alpbahOS'a giriş
 
 ## alpbahOS nedir?
 
-Proje, LFS/BLFS 13.1 temeli üzerinde kaynak koddan oluşturuluyor. Türkçe varsayılanlar, alt görev çubuğu ve Başlat menüsüne benzeyen uygulama menüsüyle tanıdık bir çalışma alanı hedefliyor. Grafik kurulum için Calamares, paketler için de `alp` geliştiriliyor.
+Proje, LFS/BLFS 13.1 temeli üzerinde kaynak koddan oluşturuluyor. Türkçe varsayılanlar, alt görev çubuğu ve Başlat menüsüne benzeyen uygulama menüsüyle tanıdık bir çalışma alanı sunar. Kurulum Calamares ile, paketler `alp` ile yapılır.
 
 ## Kimler için?
 
@@ -44,7 +44,7 @@ Proje, LFS/BLFS 13.1 temeli üzerinde kaynak koddan oluşturuluyor. Türkçe var
 
 ### Masaüstü ve günlük kullanım
 
-KDE Plasma, pencereleri, görev çubuğunu ve masaüstü ayarlarını bir araya getirir. Dosyalar için Dolphin, metinler için KWrite veya Kate gibi KDE uygulamaları kullanılır. Projede Türkçe arayüzün ve Türkçe Q klavyenin başlangıçta hazır gelmesi amaçlanıyor; istenirse ayarlar daha sonra değiştirilebilir.
+KDE Plasma, pencereleri, görev çubuğunu ve masaüstü ayarlarını bir araya getirir. Dosyalar için Dolphin, metinler için KWrite veya Kate gibi KDE uygulamaları kullanılır. Türkçe arayüz ve Türkçe Q klavye hazır gelir; istenirse ayarlardan değiştirilebilir.
 
 ### Canlı ortam ve kurulum
 
@@ -52,10 +52,8 @@ Canlı ortam, bilgisayarı USB'deki sistemle açarak masaüstünü inceleme olan
 
 ### Paketler ve uygulamalar
 
-`alp`, sistem paketleri için geliştirilen komut satırı aracıdır. Grafik uygulama mağazası ve Flathub entegrasyonu da proje planında yer alır; tüm uygulama kurulum ve güncelleme akışları henüz son kullanıcı için doğrulanmış değildir.
+`alp`, sistem paketlerini kuran komut satırı aracıdır; katalogda olmayan uygulamalar için Flathub'daki karşılığını önerir. Sistem güncellemeleri imzalı gelir ve geri alınabilir.
 
 ## Bu belgeleri nasıl okumalı?
 
-Bir sayfada **planlanıyor** deniyorsa özellik bir hedefi anlatır. **Sanal makinede denendi** ifadesi ise sonucun QEMU ortamına ait olduğunu gösterir. Gerçek bilgisayarda alınan sonuçlar ayrıca belirtilir. Bir cihazda başarılı olan işlem, farklı bir bilgisayarda aynı şekilde çalışacağının garantisi değildir.
-
-Henüz yayımlanmış bir ISO bulunmadığından kurulum ve USB bölümleri, mevcut test akışını ve dikkat edilmesi gerekenleri anlatır; bir indirme rehberi olarak sunulmaz. Gelişmeler için [yol haritasına](/yol-haritasi) bakabilirsin.
+**Sanal makinede test edildi** ifadesi sonucun QEMU ortamına ait olduğunu, **gerçek bilgisayarda** ifadesi fiziksel bir cihazda denendiğini gösterir. Neyin çalıştığı ve sıradaki işler [sürüm durumu](/yol-haritasi) sayfasında.

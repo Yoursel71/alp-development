@@ -2,39 +2,39 @@
 
 ## alpbahOS'u indirebilir miyim?
 
-Henüz yayımlanmış bir sürüm yok. Test ISO'ları geliştirme ve doğrulama amacıyla hazırlanıyor. Duyurular ve kaynak kodu için [proje deposunu](https://github.com/Yoursel71/alpbahOS) takip edebilirsin.
+Evet. En yeni beta test ISO'su R53c, [Internet Archive'da](https://archive.org/details/alpbahos-beta-0.9-r53c) tek dosya olarak duruyor; önceki sürümler GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases) olarak var. İndirme ve doğrulama adımları [Başlarken](/baslarken) sayfasında.
 
 ## Windows'un yanına kurabilir miyim?
 
-Windows ile çift önyükleme planlanıyor; henüz doğrulanmadı. Verilerini yedeklemeden ve desteklenen kurulum yöntemi yayımlanmadan diskte değişiklik yapma.
+Evet, UEFI/GPT disklerde kurulum programı "Windows'un yanına kur" seçeneğini sunar (R52'den beri). Koşullar uygun değilse seçenek pasif kalır ve nedenini yazar. Bu akış sanal makinede test edildi; gerçek bir bilgisayarda Windows'un yanına kurulum kaydı henüz yok, o yüzden önce verilerini yedekle.
 
 ## 4 GB RAM yeterli mi?
 
-4 GiB RAM hedefleniyor ve bu miktarla sanal makine testleri yapıldı. Her gerçek bilgisayarda performans henüz doğrulanmadı. Ayrıntılar için [sistem gereksinimlerine](/gereksinimler) bak.
+4 GiB RAM hedefleniyor. 4 GiB'lık sanal makinede masaüstü boştayken yaklaşık 900 MiB bellek kullanıyor. Ayrıntılar [sistem gereksinimlerinde](/gereksinimler).
 
-## Steam veya Windows uygulamaları çalışır mı?
+## Steam ve oyunlar çalışır mı?
 
-Steam ve Windows uygulamaları için Bottles kullanımı planlanıyor, ancak uçtan uca test edilmedi. Uyumluluk sözü verilmez.
+Steam, Flathub'dan (`alp install steam` Flathub uygulamasını önerir) kurulup gerçek bilgisayarda NVIDIA sürücüsüyle günlük olarak kullanılıyor.
 
-## Yazıcım ve Wi-Fi çalışır mı?
+## Wi-Fi, Bluetooth ve yazıcı çalışır mı?
 
-Gerçek Wi-Fi ve gerçek yazıcı testleri henüz tamamlanmadı. r44 sanal ağ yazıcısı testi başarısız oldu; ayrıntılar [yazıcı ve ağ](/yazici-ag) sayfasında.
+Bluetooth ses (hoparlör, kulaklık) R53'te gerçek bilgisayarda çalışıyor. Ağ yazıcısı keşfi ve yazdırma sanal makine testlerinden geçiyor. Gerçek bir Wi-Fi kartıyla ve gerçek bir yazıcıyla test kaydı henüz yok; ayrıntılar [yazıcı ve ağ](/yazici-ag) sayfasında.
 
 ## Secure Boot destekleniyor mu?
 
-Henüz değil. Secure Boot imzalama sonraki işlerden biri olarak planlanıyor.
+Henüz değil. Kurmadan önce BIOS/UEFI ayarlarından Secure Boot'u kapat.
 
 ## Hata nasıl bildirilir?
 
-[GitHub sorunlar sayfasında](https://github.com/Yoursel71/alpbahOS/issues) cihazını, kullandığın test sürümünü ve sorunu yeniden oluşturma adımlarını paylaşabilirsin. Parola veya kişisel bilgileri kayıtlara ekleme.
+[GitHub sorunlar sayfasında](https://github.com/Yoursel71/alpbahOS/issues) cihazını, kullandığın sürümü (örneğin R53c) ve sorunu yeniden oluşturma adımlarını yaz. Parola veya kişisel bilgileri ekleme.
 
 ## Canlı USB bilgisayarımın diskini değiştirir mi?
 
-Canlı ortamı açma hedefi, iç diske kurulum yapmadan masaüstünü incelemektir. Ancak USB'ye imaj yazmak USB'nin içeriğini silebilir ve grafik yükleyicide onaylanan disk işlemleri iç diske yazabilir. Hedef aygıtı her aşamada kontrol et; ayrıntılar için [Başlarken](/baslarken) ve [Kurulum](/kurulum) sayfalarına bak.
+Hayır, canlı oturum iç diske yazmaz. USB'ye ISO yazmak USB'nin içeriğini siler; iç diske yalnız kurulum programında onayladığın işlemler yazılır. Ayrıntılar [Başlarken](/baslarken) ve [Kurulum](/kurulum) sayfalarında.
 
 ## alpbahOS hangi masaüstünü kullanıyor?
 
-KDE Plasma kullanılıyor. Projenin hedeflediği düzen, altta görev çubuğu ve uygulama menüsü içeriyor. Tema ve görev çubuğu tercihleri Hoş Geldin ekranında sunuluyor.
+KDE Plasma (Wayland). Altta görev çubuğu ve Başlat menüsüne benzeyen bir uygulama menüsü var; tema ve görev çubuğu seçenekleri Hoş Geldin ekranında.
 
 ## Atatürk teması zorunlu mu?
 
@@ -42,12 +42,12 @@ Hayır. alpbahOS marka teması varsayılandır; Atatürk teması seçilebilir bi
 
 ## `apt` komutunu kullanabilir miyim?
 
-Projenin yerel paket yöneticisi `alp` olarak tasarlanmıştır. `apt` benzeri bir komutun başka bir dağıtımın paketleriyle uyumluluk sağlayacağı anlamı çıkarılmamalıdır. Paket akışının mevcut durumu için [alp paket yöneticisi](/alp) sayfasına bak.
+alpbahOS'un paket yöneticisi `alp`. `apt install ...` yazarsan sana aynı işi yapan `alp` komutunu gösterir. Bkz. [alp paket yöneticisi](/alp).
 
-## Grafik sürücüm kesin çalışır mı?
+## NVIDIA ekran kartım çalışır mı?
 
-Hayır; bu donanıma ve test sürümüne bağlıdır. Gerçek cihaz testinde RTX 5060 ile görüntü alındı, fakat grafik hızlandırması çalışmadı. Kurulum ekranında bir sürücü seçeneğinin görünmesi bütün cihazlarda sürücünün başarıyla çalışacağını kanıtlamaz.
+Evet: `sudo alp install nvidia` ile ya da kurulumdaki sürücü sayfasından NVIDIA sürücüsü kurulur. RTX 5060 olan gerçek bir bilgisayarda Plasma Wayland, oyunlar ve uyku/uyanma bu sürücüyle çalışıyor. NVIDIA ile donanım video çözme (VA-API) henüz yok.
 
 ## Belgelerdeki bir bilgi eskimişse ne yapmalıyım?
 
-Sayfadaki bilgiyi ve kullandığın sürümü belirterek [GitHub'da sorun açabilirsin](https://github.com/Yoursel71/alpbahOS/issues). Test kayıtları sürümler arasında değişebilir; somut tarih ve kayıt bağlantısı eklemek incelemeyi kolaylaştırır.
+Sayfayı ve kullandığın sürümü belirterek [GitHub'da sorun açabilirsin](https://github.com/Yoursel71/alpbahOS/issues).
