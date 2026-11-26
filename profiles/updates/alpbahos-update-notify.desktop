@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=alpbahOS güncelleme denetimi
+Comment=Girişte güncelleme var mı diye bakar
+Exec=/usr/libexec/alpbahos/update-notify
+NoDisplay=true
+X-KDE-autostart-phase=2
+OnlyShowIn=KDE;

@@ -1,0 +1,42 @@
+#!/bin/bash
+# alpbahOS Güncelleme (D188): graphical front end for the signed system updater. Checks the channel, shows what is
+# new, installs with pkexec (admin password) and offers to log out. Uses kdialog, so it looks like the rest of KDE.
+T="alpbahOS Güncelleme"
+ICON=system-software-update
+busy() {  # busy <text>: indeterminate progress dialog; echoes its D-Bus handle
+    local ref; ref=$(kdialog --title "$T" --icon "$ICON" --progressbar "$1" 0)
+    echo "$ref"
+}
+done_busy() { [ -n "$1" ] && qdbus $1 close >/dev/null 2>&1; }
+
+ref=$(busy "Güncellemeler denetleniyor…")
+out=$(alpbahos-update --check 2>&1); rc=$?
+done_busy "$ref"
+if [ $rc -ne 0 ]; then
+    kdialog --title "$T" --icon "$ICON" --sorry "Güncellemeler denetlenemedi. İnternet bağlantını kontrol edip tekrar dene.<br><br><small>${out//$'\n'/<br>}</small>"
+    exit 1
+fi
+if grep -q '^Sistem güncel' <<< "$out"; then
+    kdialog --title "$T" --icon "$ICON" --msgbox "<b>Sistemin güncel.</b><br><br>$(sed -n 's/^Sistem güncel: */Sürüm: /p' <<< "$out")"
+    exit 0
+fi
+ver=$(sed -n 's/^Güncelleme: *//p' <<< "$out" | head -1)
+changes=$(grep '^ - ' <<< "$out" | tail -n 8 | sed 's/^ - /• /' | sed ':a;N;$!ba;s/\n/<br>/g')
+kdialog --title "$T" --icon "$ICON" --yes-label "Şimdi güncelle" --no-label "Sonra" --yesno \
+"<h3>Yeni güncelleme hazır: $ver</h3>Bu güncelleme hata düzeltmeleri ve yenilikler getiriyor:<br><br>$changes<br><br>\
+Güncellemeler bilgisayarını daha <b>güvenli ve kararlı</b> tutar. Kurulum birkaç dakika sürer, açık işlerin kapanmaz; \
+bir sorun çıkarsa güncelleme kendini geri alır.<br><br>Yönetici parolan sorulacak." || exit 0
+
+ref=$(busy "Güncelleme indiriliyor ve kuruluyor… Bilgisayarı kapatma.")
+res=$(pkexec /usr/bin/alpbahos-update --yes 2>&1); rc=$?
+done_busy "$ref"
+if [ $rc -eq 0 ] && grep -q 'Güncelleme kuruldu' <<< "$res"; then
+    if kdialog --title "$T" --icon "$ICON" --yes-label "Oturumu kapat" --no-label "Daha sonra" --yesno \
+        "<b>Güncelleme kuruldu: $ver</b><br><br>Değişikliklerin tamamı için oturumu kapatıp yeniden aç."; then
+        qdbus org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptLogout >/dev/null 2>&1
+    fi
+elif [ $rc -eq 126 ] || [ $rc -eq 127 ]; then
+    kdialog --title "$T" --icon "$ICON" --sorry "Yönetici izni verilmedi; güncelleme kurulmadı."
+else
+    kdialog --title "$T" --icon "$ICON" --error "Güncelleme kurulamadı. Sistem eski hâlinde bırakıldı.<br><br><small>${res//$'\n'/<br>}</small>"
+fi

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=alpbahOS System Update
+Name[tr]=alpbahOS Güncelleme
+Comment=Check and install signed alpbahOS system updates
+Comment[tr]=İmzalı alpbahOS sistem güncellemelerini denetle ve kur
+Icon=system-software-update
+Exec=/usr/bin/alpbahos-update-gui
+Terminal=false
+Categories=System;Settings;
+Keywords=update;upgrade;güncelleme;alp;

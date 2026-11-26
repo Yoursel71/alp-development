@@ -30,6 +30,7 @@ Security notes (see proposal doc section 7 for the full discussion):
 from __future__ import annotations
 
 import argparse
+import atexit
 import contextlib
 import difflib
 import hashlib
@@ -45,6 +46,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -120,10 +122,103 @@ def _first_line(exc: BaseException) -> str:
     return text.splitlines()[0] if text else type(exc).__name__
 
 
+class _Spinner:
+    """ALP-SPINNER-01: on a terminal, a turning wheel and the current step on stderr while alp works, so a long
+    search, download or build never looks stuck. Any other output first clears the line (see _Clearing). Silent when
+    stderr is not a terminal or ALP_NO_SPINNER is set; never touches the --progress-fd channel."""
+    FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+
+    def __init__(self) -> None:
+        self.out = sys.__stderr__
+        self.enabled = bool(self.out and self.out.isatty()) and not os.environ.get("ALP_NO_SPINNER")
+        self.label = ""
+        self.lock = threading.Lock()
+        self.thread: threading.Thread | None = None
+        self.shown = False
+        self.t0 = 0.0
+
+    def start(self, label: str) -> None:
+        if not self.enabled:
+            return
+        with self.lock:
+            if self.label != label:
+                self.t0 = time.monotonic()
+            self.label = label
+        if self.thread is None or not self.thread.is_alive():
+            self.thread = threading.Thread(target=self._run, daemon=True)
+            self.thread.start()
+
+    def stop(self) -> None:
+        if not self.enabled:
+            return
+        with self.lock:
+            self.label = ""
+            if self.shown:
+                self.out.write("\r\x1b[K")
+                self.out.flush()
+                self.shown = False
+
+    def _run(self) -> None:
+        i = 0
+        while True:
+            with self.lock:
+                if not self.label:
+                    return
+                secs = int(time.monotonic() - self.t0)
+                tail = f" ({secs // 60} dk {secs % 60:02d} sn)" if secs >= 5 else ""
+                self.out.write(f"\r\x1b[K{self.FRAMES[i % len(self.FRAMES)]} {self.label}{tail}")
+                self.out.flush()
+                self.shown = True
+            i += 1
+            time.sleep(0.1)
+
+
+SPINNER = _Spinner()
+atexit.register(SPINNER.stop)
+
+
+class _Clearing:
+    """Wraps stdout/stderr: clears the spinner line before anything else is written."""
+
+    def __init__(self, stream) -> None:
+        self._stream = stream
+
+    def write(self, text):
+        if SPINNER.shown:
+            SPINNER.stop()
+        return self._stream.write(text)
+
+    def __getattr__(self, name):
+        return getattr(self._stream, name)
+
+
+def _spinner_event(event: str, fields: dict) -> None:
+    name = fields.get("name", "")
+    if event == "step" and fields.get("phase") == "start":
+        verb = {"install": "kuruluyor", "remove": "kaldırılıyor", "upgrade": "yükseltiliyor",
+                "reinstall": "yeniden kuruluyor"}.get(fields.get("action"), "işleniyor")
+        SPINNER.start(f"{name} {verb} ({fields.get('index')}/{fields.get('total')})")
+    elif event == "phase":
+        ph, step = fields.get("phase"), fields.get("step")
+        text = {"download": "indiriliyor", "merge": "sisteme kuruluyor",
+                "build": {"configure": "yapılandırılıyor", "make": "derleniyor, birkaç dakika sürebilir",
+                          "make_install": "hazırlanıyor"}.get(step, "derleniyor")}.get(ph)
+        if text:
+            SPINNER.start(f"{name} {text}")
+    elif event == "download":
+        done, total = fields.get("done", 0), fields.get("total")
+        mib = 1024 * 1024
+        size = f"{done / mib:.0f}/{total / mib:.0f} MB (%{done * 100 // total})" if total else f"{done / mib:.0f} MB"
+        SPINNER.start(f"{name} indiriliyor: {size}")
+    elif event in ("done", "error") or (event == "step" and fields.get("phase") == "done"):
+        SPINNER.stop()
+
+
 def _emit(paths: Paths, event: str, **fields) -> None:
     """One JSON line on the --progress-fd channel (design/packagekit-integration.md §4).
     Human messages stay on stdout/stderr; a store/PackageKit backend reads
     only this channel. A closed reader never breaks the transaction."""
+    _spinner_event(event, fields)
     if paths.progress is None:
         return
     try:
@@ -1075,18 +1170,8 @@ def _download_raw(url: str, dest: Path, progress=None) -> None:
 def _download_reporter(paths: Paths, name: str):
     """Download progress for one package: a JSON 'download' event on --progress-fd (the first-boot driver
     notification reads it) and, on a terminal, one updating line on stderr (DRV-PROGRESS-01)."""
-    tty = sys.stderr.isatty()
-    mib = 1024 * 1024
-
     def report(done: int, total: int | None) -> None:
-        _emit(paths, "download", name=name, done=done, total=total)
-        if tty:
-            if total:
-                text = f"{done / mib:.0f}/{total / mib:.0f} MB (%{done * 100 // total})"
-            else:
-                text = f"{done / mib:.0f} MB"
-            end = "\n" if total and done >= total else ""
-            print(f"\r  {name} indiriliyor: {text}   ", end=end, file=sys.stderr, flush=True)
+        _emit(paths, "download", name=name, done=done, total=total)  # the terminal line comes from SPINNER
     return report
 
 
@@ -2436,7 +2521,9 @@ def install_flatpak(entry: dict, dry_run: bool) -> dict:
     else:
         if shutil.which("flatpak") is None:
             raise AlpError("flatpak bulunamadı; bu adım gerçek bir Linux masaüstü ortamı gerektirir.")
-        subprocess.run(cmd, check=True)
+        SPINNER.stop()  # flatpak draws its own progress
+        SPINNER.stop()
+    subprocess.run(cmd, check=True)
 
     version = entry.get("version") or (None if dry_run else _flatpak_installed_version(ref))
     return {
@@ -3289,11 +3376,14 @@ def flathub_candidates(term: str) -> list[tuple[str, str]]:
     remote or its AppStream data is missing; this is only an offer, never an error."""
     if shutil.which("flatpak") is None:
         return []
+    SPINNER.start(f"Flathub'da aranıyor: {term}")
     try:
         out = subprocess.run(["flatpak", "search", "--columns=application,name,remotes", term],
                              capture_output=True, text=True, timeout=120).stdout
     except (OSError, subprocess.SubprocessError):
         return []
+    finally:
+        SPINNER.stop()
     rows: list[tuple[str, str]] = []
     for line in out.splitlines():
         parts = [p.strip() for p in line.split("\t")]
@@ -3391,6 +3481,8 @@ def _kutu_env() -> dict[str, str]:
 
 
 def _kutu_run(cmd: list[str], **kw):
+    if not kw.get("capture_output"):
+        SPINNER.stop()  # the command prints to the terminal itself
     return subprocess.run(cmd, env=_kutu_env(), **kw)
 
 
@@ -3444,6 +3536,7 @@ def kutu_create() -> None:
 
 def kutu_candidate(name: str) -> str | None:
     """The version apt would install in the box, or None when Debian has no installable package of that name."""
+    SPINNER.start(f"Debian'da aranıyor: {name}")
     r = _kutu_run(_kutu_cmd("env", "LC_ALL=C", "apt-cache", "policy", name),
                        capture_output=True, text=True, timeout=600)
     if r.returncode != 0:
@@ -3505,6 +3598,7 @@ def _as_box_user(argv: list[str]) -> int:
     # No runuser/setpriv in the image (LFS builds util-linux without them): alp switches to the user itself
     cmd = [sys.executable, "-I", me, _AS_USER_FLAG, user, "--", "/usr/bin/env", "-i", *env, sys.executable, "-I", me,
            *argv]
+    SPINNER.stop()
     return subprocess.run(cmd).returncode
 
 
@@ -4687,6 +4781,10 @@ def resolve_index_path(index_arg: str | None, paths: "Paths") -> Path:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if SPINNER.enabled and not isinstance(sys.stdout, _Clearing):
+        sys.stdout, sys.stderr = _Clearing(sys.stdout), _Clearing(sys.stderr)
+    if args.command in ("install", "remove", "upgrade", "update", "search", "autoremove", "check"):
+        SPINNER.start("Hazırlanıyor (katalog doğrulanıyor)")
     if args.help or args.command is None:
         sys.stdout.write(main_help())
         return 0

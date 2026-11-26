@@ -1,0 +1,19 @@
+#!/bin/bash
+# alpbahOS (D188): at login, checks the signed update channel once the network is up. If an update is waiting, a
+# notification with "Şimdi güncelle" opens alpbahOS Güncelleme; "Sonra" reminds again in 4 hours. Quiet otherwise.
+sleep 45
+for i in $(seq 1 30); do getent hosts github.com >/dev/null && break; sleep 20; done
+while :; do
+    out=$(alpbahos-update --check 2>/dev/null) || exit 0
+    ver=$(sed -n 's/^Güncelleme: *//p' <<< "$out" | head -1)
+    [ -n "$ver" ] || exit 0
+    act=$(notify-send -a "alpbahOS Güncelleme" -i system-software-update -u critical -w \
+        -A guncelle="Şimdi güncelle" -A sonra="Sonra" \
+        "Yeni alpbahOS güncellemesi: $ver" \
+        "Hata düzeltmeleri ve yenilikler hazır. Bilgisayarını güvende tutmak için şimdi güncelle; birkaç dakika sürer.")
+    if [ "$act" = guncelle ]; then
+        /usr/bin/alpbahos-update-gui
+        exit 0
+    fi
+    sleep 14400
+done
