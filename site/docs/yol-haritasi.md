@@ -1,6 +1,6 @@
 # Sürüm durumu ve yol haritası
 
-alpbahOS **Beta 0.9** aşamasında. En yeni test ISO'su **R53c** (26 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c). Aynı ISO GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126) olarak parçalar halinde de var. Kararlı sürüm henüz yok. Her turun test kaydı depodaki [docs/verification](https://github.com/Yoursel71/alpbahOS/tree/main/docs/verification) klasöründe.
+alpbahOS **Beta 0.9** aşamasında. En yeni test ISO'su **R53c** (26 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c). Sürüm notları GitHub'da: [R53c](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126). Kararlı sürüm henüz yok. Her turun test kaydı depodaki [docs/verification](https://github.com/Yoursel71/alpbahOS/tree/main/docs/verification) klasöründe.
 
 ## Çalışanlar
 

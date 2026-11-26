@@ -3,7 +3,7 @@
 alpbahOS'u USB bellekten açıp diske kurmadan deneyebilir, beğenirsen grafik kurulum programıyla kurabilirsin.
 
 ::: tip Beta 0.9
-En yeni test ISO'su **R53c** (26 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c). Aynı ISO GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126) olarak parçalar halinde de var. Kararlı sürüm henüz yok; kurmadan önce önemli verilerini yedekle.
+En yeni test ISO'su **R53c** (26 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c). Sürüm notları GitHub'da: [R53c](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126). Kararlı sürüm henüz yok; kurmadan önce önemli verilerini yedekle.
 :::
 
 ## ISO'yu indirme ve doğrulama
@@ -13,7 +13,7 @@ En yeni test ISO'su **R53c** (26 Kasım 2026): [Internet Archive](https://archiv
    `877465bc8102d0433d2322e64531558572b5a1d7c1be05ae4c1e2b2fce2c29bf`
    Windows'ta: `certutil -hashfile alpbahos-beta-0.9-2026-11-25-r53c.iso SHA256`.
 
-GitHub'daki [ön sürümde](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126) ISO 1,9 GB'lık parçalar halindedir: bütün `.part` dosyalarını ve `birlestir` dosyalarını aynı klasöre indir, Windows'ta `birlestir.bat`, Linux'ta `birlestir.sh` çalıştır; birleştirip doğrular.
+R52 ve önceki sürümler GitHub'daki [ön sürümlerde](https://github.com/Yoursel71/alpbahOS/releases) 1,9 GB'lık parçalar halindedir: bütün `.part` dosyalarını ve `birlestir` dosyalarını aynı klasöre indir, Windows'ta `birlestir.bat`, Linux'ta `birlestir.sh` çalıştır.
 
 ## Canlı USB hazırlama
 
