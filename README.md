@@ -38,7 +38,7 @@ alpbahOS is a **beta**; there is no stable release yet. Test ISOs are on the [In
 
 - `alp search <word>`, `sudo alp install <package>`: system packages. If a name is not in alp, `alp install` offers the Flathub app.
 - `apt install ...` prints the alp command to use instead.
-- System updates: **alpbahOS Güncelleme** in the menu, or `alpbahos-update --check`. Updates are signed and can be rolled back.
+- System updates: **alpbahOS Güncelleme** in the menu, or `sudo alpbahos-update`. Updates are signed and can be rolled back. New fixes now arrive this way instead of new ISOs (D188); the latest is 2026.11.26.1 (R53 fixes, driver install progress, lighter video wallpaper).
 - NVIDIA: `sudo alp install nvidia`, or pick the driver on the installer's drivers page.
 
 ## Documents
