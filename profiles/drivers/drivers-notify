@@ -1,27 +1,74 @@
 #!/bin/bash
-# alpbahOS (D166): desktop notifications for the first-boot driver install (autostart in the Plasma session). Shows
-# "installing" once, then "done, reboot" or "failed" once per state; quiet when nothing was chosen.
+# alpbahOS (D166, DRV-PROGRESS-01): desktop notification for the first-boot driver install (autostart in the Plasma
+# session). While the install runs, ONE notification stays on screen and is updated every 2 s with the current step
+# and a progress bar: waiting for the network, downloading (MB / MB), building the kernel module, installing.
+# Then "done, reboot" or "failed" once per state; quiet when nothing was chosen.
 ST=/var/lib/alpbahos/drivers-status
+PR=/var/lib/alpbahos/drivers-progress.jsonl
 SEEN=${XDG_STATE_HOME:-$HOME/.local/state}/alpbahos-drivers-notified
 [ -e "$ST" ] || exit 0
 mkdir -p "$(dirname "$SEEN")"
 shown() { grep -qx "$1" "$SEEN" 2>/dev/null; }
 mark() { echo "$1" >> "$SEEN"; }
-for i in $(seq 1 240); do   # up to 2 hours, every 30 s
+ID=0
+START=$(date +%s)
+show() {  # show <percent or -1> <body>; Plasma ignores the "value" hint, so the bar is drawn in the text too
+    local hint=() out body=$2 n bar=""
+    if [ "$1" -ge 0 ]; then
+        hint=(-h "int:value:$1")
+        n=$(( $1 / 5 ))
+        for ((k = 0; k < 20; k++)); do [ $k -lt $n ] && bar+="▰" || bar+="▱"; done
+        body="$bar  %$1"$'\n'"$2"
+    fi
+    out=$(notify-send -a alpbahOS -i preferences-desktop-display -t 0 -p -r "$ID" "${hint[@]}" \
+        "NVIDIA sürücüsü kuruluyor" "$body" 2>/dev/null) && ID=$out
+}
+step_text() {  # last progress line -> "<percent> <text>"
+    tail -n 1 "$PR" 2>/dev/null | python3 -c '
+import json, sys
+try:
+    e = json.loads(sys.stdin.read() or "{}")
+except ValueError:
+    e = {}
+ev, ph = e.get("event"), e.get("phase")
+if ev == "download":
+    done, total = e.get("done", 0), e.get("total")
+    mb = lambda b: b / 1048576
+    if total:
+        print(int(done * 40 / total), f"İndiriliyor: {mb(done):.0f} / {mb(total):.0f} MB")
+    else:
+        print(5, f"İndiriliyor: {mb(done):.0f} MB")
+elif ev == "phase" and ph == "build":
+    s = e.get("step")
+    print({"configure": 42, "make": 50, "make_install": 90}.get(s, 50),
+          "Sürücü bu bilgisayar için derleniyor (birkaç dakika sürer)" if s != "make_install" else "Dosyalar hazırlanıyor")
+elif ev == "phase" and ph == "merge":
+    print(95, "Sisteme kuruluyor")
+elif ev in ("step", "plan") or ph == "download":
+    print(2, "İndirme başlıyor")
+else:
+    print(1, "Hazırlanıyor")
+'
+}
+for i in $(seq 1 3600); do   # up to 2 hours, every 2 s
     s=$(cat "$ST" 2>/dev/null)
+    mins=$(( ($(date +%s) - START) / 60 ))
     case $s in
+        waiting-network)
+            show -1 "İnternet bağlantısı bekleniyor. Bilgisayarı internete bağla." ;;
         installing)
-            shown installing || { notify-send -a alpbahOS -i preferences-desktop-display "NVIDIA sürücüsü kuruluyor" \
-                "Arka planda indiriliyor ve derleniyor (birkaç dakika). Bitince haber verilecek."; mark installing; } ;;
+            read -r pct text <<< "$(step_text)"
+            show "${pct:-1}" "$text · $mins dk · Bilgisayarı kapatma." ;;
         done-reboot)
-            shown done-reboot || notify-send -a alpbahOS -u critical -i system-reboot "NVIDIA sürücüsü kuruldu" \
+            [ "$ID" != 0 ] && show 100 "Bitti."
+            shown done-reboot || notify-send -a alpbahOS -u critical -i system-reboot -r "$ID" "NVIDIA sürücüsü kuruldu" \
                 "Kullanmaya başlamak için bilgisayarı yeniden başlatın."
             mark done-reboot; exit 0 ;;
         failed)
-            shown failed || notify-send -a alpbahOS -u critical -i dialog-error "NVIDIA sürücüsü kurulamadı" \
+            shown failed || notify-send -a alpbahOS -u critical -i dialog-error -r "$ID" "NVIDIA sürücüsü kurulamadı" \
                 "Ayrıntı: /var/log/alpbahos-drivers.log. Bir sonraki açılışta yeniden denenecek; elle: sudo alp install nvidia"
             mark failed; exit 0 ;;
         *) exit 0 ;;
     esac
-    sleep 30
+    sleep 2
 done

@@ -2,9 +2,12 @@
 # alpbahOS (D166): installs the extra drivers chosen in the installer, on the installed system (alp's build sandbox
 # needs a booted system). Started by alpbahos-install-drivers.service on every boot until it succeeds; the choice is
 # /var/lib/alpbahos/install-drivers, the state for the desktop notification /var/lib/alpbahos/drivers-status.
+# DRV-PROGRESS-01: alp's JSON progress lines (--progress-fd) go to /var/lib/alpbahos/drivers-progress.jsonl, which
+# drivers-notify turns into one live notification with a progress bar (download MB, build, install).
 set -u
 M=/var/lib/alpbahos/install-drivers
 ST=/var/lib/alpbahos/drivers-status
+PR=/var/lib/alpbahos/drivers-progress.jsonl
 LOG=/var/log/alpbahos-drivers.log
 status() { echo "$1" > "$ST"; chmod 644 "$ST"; }
 [ -s "$M" ] || exit 0
@@ -20,10 +23,12 @@ if grep -qx nvidia "$M"; then
         echo "$(date -Is) no NVIDIA display controller: nothing installed" >> "$LOG"
         status no-nvidia; rm -f "$M"; exit 0
     fi
-    status installing
+    : > "$PR"; chmod 644 "$PR"
+    status waiting-network
     for i in $(seq 1 60); do getent hosts download.nvidia.com > /dev/null && break; sleep 10; done
+    status installing
     echo "$(date -Is) alp install nvidia" >> "$LOG"
-    if alp install --yes --jobs "$(nproc)" nvidia >> "$LOG" 2>&1; then
+    if alp install --yes --jobs "$(nproc)" --progress-fd 3 nvidia >> "$LOG" 2>&1 3>> "$PR"; then
         status done-reboot; rm -f "$M"
     else
         status failed

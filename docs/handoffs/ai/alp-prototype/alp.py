@@ -1047,20 +1047,51 @@ def resolve_source_url(url: str, base_dir: Path) -> str:
     return str(p if p.is_absolute() else (base_dir / p))
 
 
-def _download_raw(url: str, dest: Path) -> None:
+def _download_raw(url: str, dest: Path, progress=None) -> None:
+    """progress(done_bytes, total_bytes_or_None) is called at most every 0.5 s and once at the end (DRV-PROGRESS-01)."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     if url.startswith(("http://", "https://")):
         try:
             with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT_S) as resp, open(dest, "wb") as out:  # noqa: S310
-                shutil.copyfileobj(resp, out)
+                if progress is None:
+                    shutil.copyfileobj(resp, out)
+                else:
+                    total = int(resp.headers.get("Content-Length") or 0) or None
+                    done, last = 0, 0.0
+                    while chunk := resp.read(256 * 1024):
+                        out.write(chunk)
+                        done += len(chunk)
+                        now = time.monotonic()
+                        if now - last >= 0.5:
+                            last = now
+                            progress(done, total)
+                    progress(done, total)
         except OSError as exc:
             raise AlpError(f"İndirme başarısız ({DOWNLOAD_TIMEOUT_S}s zaman aşımı dahil): {url}\n  {exc}") from exc
     else:
         shutil.copyfile(url, dest)
 
 
-def fetch(url: str, dest: Path, expected_sha256: str) -> None:
-    _download_raw(url, dest)
+def _download_reporter(paths: Paths, name: str):
+    """Download progress for one package: a JSON 'download' event on --progress-fd (the first-boot driver
+    notification reads it) and, on a terminal, one updating line on stderr (DRV-PROGRESS-01)."""
+    tty = sys.stderr.isatty()
+    mib = 1024 * 1024
+
+    def report(done: int, total: int | None) -> None:
+        _emit(paths, "download", name=name, done=done, total=total)
+        if tty:
+            if total:
+                text = f"{done / mib:.0f}/{total / mib:.0f} MB (%{done * 100 // total})"
+            else:
+                text = f"{done / mib:.0f} MB"
+            end = "\n" if total and done >= total else ""
+            print(f"\r  {name} indiriliyor: {text}   ", end=end, file=sys.stderr, flush=True)
+    return report
+
+
+def fetch(url: str, dest: Path, expected_sha256: str, progress=None) -> None:
+    _download_raw(url, dest, progress)
 
     actual = sha256_of(dest)
     if actual.lower() != expected_sha256.lower():
@@ -2217,7 +2248,7 @@ def install_recipe(
 
     archive = paths.cache_dir / f"{recipe['name']}-{recipe['version']}.src"
     _emit(paths, "phase", name=pkg_name or recipe["name"], phase="download", url=recipe["source_url"])
-    fetch(source_url, archive, recipe["sha256"])
+    fetch(source_url, archive, recipe["sha256"], _download_reporter(paths, pkg_name or recipe["name"]))
 
     build_root = paths.cache_dir / f"build-{recipe['name']}-{recipe['version']}"
     if build_root.exists():
@@ -2287,7 +2318,7 @@ def upgrade_recipe(
 
     archive = paths.cache_dir / f"{recipe['name']}-{recipe['version']}.src"
     _emit(paths, "phase", name=pkg_name or recipe["name"], phase="download", url=recipe["source_url"])
-    fetch(source_url, archive, recipe["sha256"])
+    fetch(source_url, archive, recipe["sha256"], _download_reporter(paths, pkg_name or recipe["name"]))
 
     build_root = paths.cache_dir / f"upgrade-build-{recipe['name']}-{recipe['version']}"
     if build_root.exists():
@@ -2442,7 +2473,7 @@ def _stage_core_archive(paths: Paths, entry: dict, index_dir: Path, prefix: str)
     name, version = entry["name"], entry["version"]
     archive = paths.cache_dir / f"{name}-{version}.tar.gz"
     _emit(paths, "phase", name=name, phase="download", url=entry["url"])
-    fetch(resolve_source_url(entry["url"], index_dir), archive, entry["sha256"])
+    fetch(resolve_source_url(entry["url"], index_dir), archive, entry["sha256"], _download_reporter(paths, name))
     staged = paths.cache_dir / f"{prefix}-stage-{name}-{version}"
     if staged.exists():
         shutil.rmtree(staged)
