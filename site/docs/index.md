@@ -10,7 +10,7 @@ title: alpbahOS'a giriş
 
 <div class="intro-panel">
 
-**Geliştirme durumu:** Test görüntüleri hazırlanıyor; henüz yayımlanmış bir sürüm veya genel indirme bağlantısı yok. Bu belgeler, mevcut testleri ve planları ayrı ayrı anlatır.
+**Geliştirme durumu:** Beta 0.9 test aşaması. En yeni test ISO'su R53c (26 Kasım 2026) [Internet Archive'da](https://archive.org/details/alpbahos-beta-0.9-r53c); indirme ve doğrulama adımları [Başlarken](/baslarken) sayfasında. Kararlı sürüm henüz yok. Bu belgeler, mevcut testleri ve planları ayrı ayrı anlatır.
 
 </div>
 

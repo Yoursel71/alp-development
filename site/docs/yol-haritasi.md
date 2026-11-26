@@ -1,6 +1,6 @@
 # Sürüm durumu ve yol haritası
 
-alpbahOS geliştirme aşamasında. Henüz genel kullanıma sunulmuş bir sürüm yok. Aşağıdaki bilgiler proje ana planı ve 12 Kasım 2026 tarihli doğrulama kayıtlarından derlendi.
+alpbahOS beta aşamasında: Beta 0.9 test ISO'ları GitHub'da ön sürüm olarak yayımlanıyor (R52, 25 Kasım 2026); en yeni test ISO'su R53c, 26 Kasım 2026'dan beri Internet Archive'da: <https://archive.org/details/alpbahos-beta-0.9-r53c>. Kararlı sürüm henüz yok. Aşağıdaki bilgilerin bir kısmı 12 Kasım 2026 tarihli doğrulama kayıtlarından; R53 notları için depodaki `docs/verification/round-53-2026-11-25/` kaydına bak.
 
 ## Denenenler
 

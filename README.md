@@ -2,17 +2,44 @@
 
 ![alpbahOS logo](docs/assets/alpbahOS-logo.png)
 
-alpbahOS is a desktop Linux system built from Linux From Scratch (LFS) for x86_64 PCs with a 32-bit multilib user space. It is for schools and for people moving from Windows. The default language is Turkish. The desktop is KDE Plasma with a Windows-style bottom taskbar and Start menu. Software comes from the `alp` package manager, KDE Discover and Flathub.
+alpbahOS is a Turkish desktop Linux system built from Linux From Scratch (LFS) for x86_64 PCs, with a 32-bit multilib user space. It is made for schools and for people moving from Windows. The desktop is KDE Plasma (Wayland) with a Windows-style bottom taskbar and Start menu. Software comes from the `alp` package manager and from Flathub.
 
-**Documentation site (Turkish):** https://yoursel71.github.io/alpbahOS/ — source in [`site/`](site/).
+**Documentation site (Turkish):** https://yoursel71.github.io/alpbahOS/ (source in [`site/`](site/)). **Landing page:** [`website/`](website/).
+
+![alpbahOS desktop](website/public/images/selected/screens/01-masaustu.webp)
 
 ## Status
 
-- In development. Beta 0.9 test ISOs are built and tested in QEMU (BIOS and UEFI). None is published and there is no release yet.
-- Base: the rebuilt LFS 13.1 / BLFS 13.1 system with a KDE Plasma Wayland session (D145).
-- Working in the latest tested rounds: live ISO, Calamares installer (new look, Turkish status text, optional NVIDIA driver page), Zsh as the login shell, network printing (Avahi, CUPS, driverless IPP discovery), the first-login Welcome app (theme, appearance, taskbar position).
-- Not tested yet: a real PC (USB boot, real Wi-Fi, NVIDIA). The Beta 0.9 gate is not met.
-- Current state and evidence: [CURRENT.md](CURRENT.md). Open work: [docs/BACKLOG.md](docs/BACKLOG.md).
+alpbahOS is a **beta**; there is no stable release yet. The newest test ISO (R53c) is on the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c) as one file; older ones are GitHub *pre-releases*.
+
+| Round | Date | What changed |
+|---|---|---|
+| [R53c](https://archive.org/details/alpbahos-beta-0.9-r53c) (Internet Archive; QEMU PASS, real PC not yet) | 2026-11-26 | File previews (KIO thumbnails), Bluetooth audio (PipeWire bluez5 + SBC), CJK fonts, Bash with ble.sh as the default shell, installer writes the host name, fastfetch brand logo, sharper 1080p wallpapers, `ssh`, `lspci`, `lsusb`, `nano`, `htop`, exFAT tools |
+| [R52](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r52-all-fixes-20261125) | 2026-11-25 | "Install alongside Windows" on UEFI/GPT disks, lossless 4K wallpapers, signed system updater |
+| [R51d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r51d-rebuilt-20261125) | 2026-11-25 | Video wallpapers, disk encryption page in the installer, Turkish Plymouth passphrase box |
+| [R50d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r50d) | 2026-11-14 | Fixes for the real-PC freeze, NVIDIA after install, MirazParted, safe-graphics boot entry |
+
+**Tested:**
+
+- QEMU (BIOS and UEFI): live session, installs (MSDOS and GPT, LUKS), installed boot, printing, the Welcome app.
+- Real PC (Ryzen 7 5700, RTX 5060, 2026-11-13 → 11-25): USB boot, install, NVIDIA proprietary driver (`alp install nvidia`), Plasma Wayland, sound, wired network, Bluetooth audio (after the R53 fix), Steam (Flatpak), daily use of an R52 install.
+
+**Known gaps** (full list in [docs/BACKLOG.md](docs/BACKLOG.md)): no NVIDIA video decode (nvidia-vaapi-driver), Dolphin cannot open phones (MTP), Windows shares (SMB) or SFTP yet, the system `ffmpeg` has no H.264/VP9 encoder (screen recording fails), real Wi-Fi is untested, no Secure Boot.
+
+## Download and install
+
+1. Download the newest ISO from the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c): `alpbahos-beta-0.9-2026-11-25-r53c.iso` (6.3 GB, one file; there is also a torrent link).
+2. Check the file: `sha256sum alpbahos-beta-0.9-2026-11-25-r53c.iso` must print `877465bc8102d0433d2322e64531558572b5a1d7c1be05ae4c1e2b2fce2c29bf` (also in the `.sha256` file next to it).
+3. Older rounds (R52 and before) are GitHub [pre-releases](https://github.com/Yoursel71/alpbahOS/releases), split into ~1.9 GB parts: download every `.part` file, join them (`cat alpbahos-*.iso.part* > alpbahos.iso`, or `birlestir.bat` on Windows) and check the `.sha256`.
+4. Write it to a USB stick (for example with Ventoy or KDE ISO Image Writer) and boot from it. Secure Boot must be off.
+5. Start the installer from the desktop. Back up your data first; the installer can erase or resize disks.
+
+## Using alpbahOS
+
+- `alp search <word>`, `sudo alp install <package>`: system packages. If a name is not in alp, `alp install` offers the Flathub app.
+- `apt install ...` prints the alp command to use instead.
+- System updates: **alpbahOS Güncelleme** in the menu, or `alpbahos-update --check`. Updates are signed and can be rolled back.
+- NVIDIA: `sudo alp install nvidia`, or pick the driver on the installer's drivers page.
 
 ## Documents
 
@@ -21,18 +48,17 @@ alpbahOS is a desktop Linux system built from Linux From Scratch (LFS) for x86_6
 - [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md): plan and milestones
 - [docs/BACKLOG.md](docs/BACKLOG.md): tasks, acceptance criteria, status
 - [docs/WORKLOG.md](docs/WORKLOG.md): history (not rewritten)
-- [docs/handoffs/ai/](docs/handoffs/ai/): session notes
 - [docs/verification/](docs/verification/): test evidence and logs
-- [docs/archive/](docs/archive/): old versions of the documents above
-- [site/](site/): the Turkish documentation site (VitePress, published with GitHub Pages)
+- [site/](site/): Turkish documentation site (VitePress, GitHub Pages)
+- [website/](website/): landing page
 
-## Build and release
+## Build
 
-- Builds run locally (see [scripts/rebuild/](scripts/rebuild/)). Release ISOs will be published on GitHub Releases (D107).
+- Builds run locally from the finished LFS root (`r4-root`), see [scripts/rebuild/](scripts/rebuild/). The ISO build script checks the alp trust gate, the live user, the installer configuration and every overlay file before it writes the image.
 - Each release needs the owner's approval.
-- To work on the docs site: `cd site && npm ci && npm run dev`.
+- Docs site: `cd site && npm ci && npm run dev`.
 
 ## License
 
 - Project code: GPL-3.0, see [LICENSE](LICENSE) (D109).
-- Third-party components keep their own licenses (D109).
+- Third-party components keep their own licenses (D109); for example Noto Sans CJK (SIL OFL 1.1) and ble.sh (BSD-3-Clause).

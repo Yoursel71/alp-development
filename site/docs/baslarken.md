@@ -2,13 +2,19 @@
 
 alpbahOS'un ilk sürümü, bilgisayarı USB'den başlatıp diske kurmadan masaüstünü denemeyi ve ardından grafik yükleyiciyle kurulumu hedefliyor.
 
-::: warning Henüz indirmeye hazır değil
-Test ISO'ları geliştirme için kullanılıyor. Yayımlanmış bir alpbahOS ISO'su henüz yok; indirme adresi ve son kullanıcıya yönelik USB yazma yöntemi yayınlandığında buraya eklenecek.
+::: warning Beta test sürümü
+En yeni test ISO'su **R53c** (26 Kasım 2026), Internet Archive'da tek dosya olarak: <https://archive.org/details/alpbahos-beta-0.9-r53c>. Daha eski Beta 0.9 ISO'ları GitHub'da **ön sürüm** olarak duruyor: <https://github.com/Yoursel71/alpbahOS/releases>. Kararlı sürüm henüz yok; hata olabilir, önemli verilerini yedekle.
 :::
+
+## ISO'yu indirme ve doğrulama
+
+1. R53c'yi Internet Archive sayfasından tek dosya olarak indir ([archive.org/details/alpbahos-beta-0.9-r53c](https://archive.org/details/alpbahos-beta-0.9-r53c)) ve `sha256sum` çıktısının `877465bc8102d0433d2322e64531558572b5a1d7c1be05ae4c1e2b2fce2c29bf` olduğunu kontrol et; birleştirme adımı gerekmez. GitHub'daki eski ön sürümler için: bütün `.part` dosyalarını ve `.sha256` dosyasını aynı klasöre indir (GitHub'ın dosya sınırı yüzünden ISO yaklaşık 1,9 GB'lık parçalara bölünür).
+2. Parçaları birleştir: Windows'ta `birlestir.bat`, Linux'ta `cat alpbahos-*.iso.part* > alpbahos.iso`.
+3. `sha256sum alpbahos.iso` çıktısının `.sha256` dosyasındaki değerle aynı olduğunu kontrol et.
 
 ## Canlı USB hazırlama
 
-Yayımlanmış bir ISO ve resmî doğrulama bilgisi sağlandığında, indirdiğin dosyanın doğruluğunu kontrol et ve güvenilir bir USB yazma aracı kullan. USB'ye imaj yazmak **USB içeriğini siler**; önce doğru aygıtı seçtiğinden ve içindekileri yedeklediğinden emin ol. Bu proje için son kullanıcıya yönelik yazma adımları henüz doğrulanmadı.
+Doğruladığın ISO'yu güvenilir bir USB yazma aracıyla (örneğin Ventoy) yaz. USB'ye imaj yazmak **USB içeriğini siler**; önce doğru aygıtı seçtiğinden ve içindekileri yedeklediğinden emin ol.
 
 ## BIOS veya UEFI ile başlatma
 
@@ -31,7 +37,7 @@ BIOS ve UEFI açılışı sanal makinelerde denenmiştir. Bir UEFI gerçek bilgi
 
 ### ISO doğrulaması neden gerekir?
 
-İmajın sağlama değerini resmî yayımlanan değerle karşılaştırmak, dosyanın aktarım sırasında değişip değişmediğini anlamaya yardımcı olur. Resmî imza ve doğrulama yöntemi henüz duyurulmadı. Bu nedenle burada bir sağlama değeri veya indirme bağlantısı verilmiyor.
+İmajın sağlama değerini resmî yayımlanan değerle karşılaştırmak, dosyanın aktarım sırasında değişip değişmediğini anlamaya yardımcı olur. ISO'lar henüz dijital imzayla gelmiyor; sağlama değerini bu sayfadan ve proje deposundan (README) al, başka yerlerde paylaşılan değerlere güvenme.
 
 ## Canlı ortamda neye bakabilirim?
 

@@ -35,3 +35,6 @@ __pycache__/
 .venv/
 Thumbs.db
 .DS_Store
+
+# Raw screenshot copies for the landing page (20 MB); the selected ones are in website/public.
+/website/source-originals/
