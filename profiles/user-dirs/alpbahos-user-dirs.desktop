@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=alpbahOS kullanıcı klasörleri
+Comment=İndirilenler, Resimler gibi klasörleri ayarlar (bir kez)
+Exec=/usr/libexec/alpbahos/user-dirs-setup
+NoDisplay=true
+X-KDE-autostart-phase=0

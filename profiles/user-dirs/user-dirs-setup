@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""alpbahOS USER-DIRS-01 (2026-11-26): alpbahOS has no xdg-user-dirs, so ~/.config/user-dirs.dirs was never written.
+Without it Flatpak apps (Opera, Discord...) cannot reach the Downloads folder: a download lands in the sandbox and
+is lost, and Dolphin shows no Downloads/Pictures/... places. Runs at login (autostart phase 1), once per user:
+writes user-dirs.dirs (Turkish names on a Turkish system, keeping an existing English folder that has files),
+creates the folders, and adds them to Dolphin's places if the places file already exists."""
+import os
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from urllib.parse import quote, unquote
+
+HOME = Path.home()
+CONF = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config"))
+DONE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "alpbahos-user-dirs-done"
+TR = os.environ.get("LANG", "tr_TR").startswith("tr")
+# key, Turkish, English, Dolphin icon (None = not added to the places panel)
+DIRS = [("DESKTOP", "Masaüstü", "Desktop", None), ("DOWNLOAD", "İndirilenler", "Downloads", "folder-download"),
+        ("TEMPLATES", "Şablonlar", "Templates", None), ("PUBLICSHARE", "Genel", "Public", None),
+        ("DOCUMENTS", "Belgeler", "Documents", "folder-documents"), ("MUSIC", "Müzik", "Music", "folder-music"),
+        ("PICTURES", "Resimler", "Pictures", "folder-pictures"), ("VIDEOS", "Videolar", "Videos", "folder-videos")]
+
+
+def pick(tr: str, en: str) -> str:
+    if not TR:
+        return en
+    if not (HOME / tr).exists() and (HOME / en).is_dir() and any((HOME / en).iterdir()):
+        return en  # never move the user's files; use the folder that already has them
+    return tr
+
+
+def write_user_dirs() -> dict:
+    f = CONF / "user-dirs.dirs"
+    chosen = {}
+    if f.exists():
+        for line in f.read_text().splitlines():
+            if line.startswith("XDG_") and "=" in line:
+                k, v = line.split("=", 1)
+                chosen[k[4:-4]] = v.strip('"').replace("$HOME/", "")
+        return chosen
+    for key, tr, en, _ in DIRS:
+        chosen[key] = pick(tr, en)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text("# alpbahOS (USER-DIRS-01)\n" + "".join(f'XDG_{k}_DIR="$HOME/{v}"\n' for k, v in chosen.items()))
+    (CONF / "user-dirs.locale").write_text("tr_TR\n" if TR else "en_US\n")
+    return chosen
+
+
+def add_places(chosen: dict) -> None:
+    """Text insertion, so the file keeps KIO's own format (doctype, namespaces, indentation)."""
+    f = HOME / ".local/share/user-places.xbel"
+    if not f.exists():
+        return  # KIO writes its defaults (with these folders) on first start
+    t = f.read_text()
+    ET.fromstring(t.split("?>", 1)[-1].split("<!DOCTYPE xbel>", 1)[-1])  # refuse to touch a broken file
+    orig = t
+    desk = HOME / chosen["DESKTOP"]
+    for en in ("Desktop", "Masaüstü"):  # a Desktop place that points to a missing folder -> the real one
+        old = f'href="file://{quote(str(HOME / en))}"'
+        if old in t and not (HOME / en).is_dir() and desk.is_dir():
+            t = t.replace(old, f'href="file://{quote(str(desk))}"')
+    block = ""
+    for key, tr, en, icon in DIRS:
+        path = HOME / chosen[key]
+        href = "file://" + quote(str(path))
+        if icon is None or f'href="{href}"' in t or not path.is_dir():
+            continue
+        block += (f' <bookmark href="{href}">\n  <title>{path.name}</title>\n  <info>\n'
+                  f'   <metadata owner="http://freedesktop.org">\n    <bookmark:icon name="{icon}"/>\n   </metadata>\n'
+                  f'   <metadata owner="http://www.kde.org">\n    <ID>alpbahos-userdirs/{key.lower()}</ID>\n'
+                  f'    <isSystemItem>true</isSystemItem>\n   </metadata>\n  </info>\n </bookmark>\n')
+    if block:
+        anchor = ' <bookmark href="remote:/">'
+        t = t.replace(anchor, block + anchor, 1) if anchor in t else t.replace("</xbel>", block + "</xbel>", 1)
+    if t != orig:
+        f.with_name(f.name + ".alpbahos-yedek").write_text(orig)
+        f.write_text(t)
+
+
+def main() -> None:
+    if DONE.exists():
+        return
+    chosen = write_user_dirs()
+    for v in chosen.values():
+        (HOME / v).mkdir(parents=True, exist_ok=True)
+    try:
+        add_places(chosen)
+    except (ET.ParseError, OSError):
+        pass  # the places panel is a convenience; never break the login
+    DONE.parent.mkdir(parents=True, exist_ok=True)
+    DONE.touch()
+
+
+main()
