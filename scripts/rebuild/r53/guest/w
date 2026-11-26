@@ -1,0 +1,8 @@
+#!/bin/bash
+H=10.0.2.2
+f=~/.config/plasma-org.kde.plasma.desktop-appletsrc
+cp $f /tmp/appletsrc.txt 2>/dev/null || echo yok > /tmp/appletsrc.txt
+{ echo "== plasmarc"; cat ~/.config/plasmarc 2>&1; echo "== kdeglobals"; cat ~/.config/kdeglobals 2>&1; echo "== hosgeldin"; ls -la ~/.config | head -40; } > /tmp/ayarlar.txt
+curl -s -T /tmp/appletsrc.txt http://$H/up/appletsrc.txt; curl -s -T /tmp/ayarlar.txt http://$H/up/ayarlar.txt
+curl -s -o /tmp/nis http://$H/nis && bash /tmp/nis /tmp/nis-r53.txt > /tmp/nis.out 2>&1; curl -s -T /tmp/nis-r53.txt http://$H/up/nis-r53.txt; curl -s -T /tmp/nis.out http://$H/up/nis-out.txt
+echo BITTI

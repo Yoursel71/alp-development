@@ -40,7 +40,7 @@ Status labels:
 | D116 | Accepted (user) | Appearance: Solid by default, Glass as an option. Liquid glass is removed from the first release. | D10, P04 | Q18 |
 | D117 | Accepted (user) | Animations: smooth, fast, customisable. | D25 | Q19 |
 | D118 | Accepted (user) | Keyboard shortcuts: Windows-familiar profile (Alt+Tab, Win+D, Win+E, …), generated from one source; v1 D41/D43 implementation notes still apply. | D08 | Q20 |
-| D119 | Technical choice (user delegated, said "I don't understand") | Terminal: Konsole + Zsh + zsh-autosuggestions + zsh-syntax-highlighting (already built and verified in chroot). | D06, P03, D45–D47 | Q21 |
+| D119 | Superseded by D187 (technical choice, user delegated, said "I don't understand") | Terminal: Konsole + Zsh + zsh-autosuggestions + zsh-syntax-highlighting (already built and verified in chroot). | D06, P03, D45–D47 | Q21 |
 | D120 | Accepted (user) | Turkish UI, Turkish Q keyboard, Europe/Istanbul default time zone (changeable). | D20, P12 | Q22 |
 | D121 | Accepted (user) | Settings: KDE System Settings plus an alpbah Welcome app on first boot (theme, layout, appearance choices). | D28 | Q24 |
 | D122 | Accepted (user) | Package engine: `alp`. | D31, P13 | Q25 |
@@ -110,6 +110,7 @@ Status labels:
 | D184 | Accepted (user) | The partition manager is KDE Partition Manager 26.08.3 (same KDE Gear as the installed kpmcore, which Calamares uses) shown to the user as "MirazParted": menu entry, icon, about dialog (kept GPL-3.0-or-later notices, says it is derived from KDE Partition Manager). Binary name, D-Bus ids and polkit action of kpmcore stay unchanged. Installed system only, not in the live ISO. A launcher warns about the running system's disk before opening (MIRAZPARTED-02). Filesystem tools: ext4, FAT, NTFS (ntfs-3g), Btrfs, plus cryptsetup; no XFS or exFAT. | D127 | — |
 | D185 | Technical choice (asistan, 2026-11-13, replaces the native part of D129) | Steam is installed as the Flathub Flatpak through `alp install steam` (D163) behind a menu entry, like Bottles (D130), because the native multilib route needs a 32-bit user space that is not complete here. Flathub's NVIDIA GL extensions stop at 615.71.x while the nvidia recipe installs 620.70.06, so a Flatpak game would fall back to Mesa software rendering on this driver (NVIDIA-FLATPAK-01). Update 2026-11-14: Flathub had published `GL.nvidia-620-70-06` and `GL32.nvidia-620-70-06` by the first real-PC run of r50d and the games launcher installed them; the item is closed, but it will reopen at every driver bump (check the extension exists before changing the recipe version). | D129, D163 | — |
 | D186 | Technical choice (asistan, 2026-11-13) | LUKS in the installer uses LUKS1 (`luksGeneration: luks1`), the Calamares `luksbootkeyfile` and `dracutlukscfg` modules, and dracut's crypt module in the shell initramfs: GRUB 2.12 cannot read LUKS2 argon2id, and the key file makes the passphrase a single prompt at GRUB. | D139 | — |
+| D187 | Accepted (user, 2026-11-25) | Default shell is Bash, not Zsh: the user does not like Zsh and asked for "full bash". Bash gets the Zsh profile's features through `/etc/bashrc`: ble.sh grey history suggestions (accepting is not running) and syntax colours, `alp` Tab completion, the same prompt colours, the `apt` hint. Installer `user.shell: /bin/bash`, `useradd SHELL=/bin/bash`, `/etc/skel/.bashrc` sources `/etc/bashrc`. Zsh stays installed for users who pick it. First in R53. | D119 | user request in session 2026-11-25 |
 
 ## Open — needs a user decision
 
@@ -143,3 +144,4 @@ There are no other open user decisions as of 2026-11-06.
 - LFS 12.4 pinned → rebuild on the newest LFS with multilib: v1 D33 → D140.
 - Hyper-V replaced by Fedora + QEMU, plus a USB test on a real PC before each release: v1 D16, D36 → D106.
 - Two agents → asistan as the only agent: v1 P11 → D100.
+- Zsh as the default shell → Bash with ble.sh suggestions: D119 → D187 (2026-11-25).

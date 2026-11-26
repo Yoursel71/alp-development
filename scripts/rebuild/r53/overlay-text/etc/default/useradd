@@ -1,0 +1,13 @@
+# useradd defaults file
+GROUP=999
+GROUPS=
+HOME=/home
+INACTIVE=-1
+EXPIRE=
+SHELL=/bin/bash
+SKEL=/etc/skel
+USRSKEL=/usr/etc/skel
+CREATE_MAIL_SPOOL=no
+BTRFS_SUBVOLUME_HOME=no
+BTRFS_SUBVOLUME_SYSTEM=no
+LOG_INIT=yes

@@ -1,0 +1,21 @@
+[build-iso 00:35:19] snapshot r4-root (read-only) -> /home/yrslf/alpbahos-r53/build/lfs13-snapshots/r4-iso-src-2026-11-25
+[build-iso 00:35:19] writable copy -> /home/yrslf/alpbahos-r53/build/iso-work/live-root
+iso-gate: ALP-TRUST-01 applied to /home/yrslf/alpbahos-r53/build/iso-work/live-root (alp-keyring record: 1, signed-catalog alp.py: 1): strict check
+iso-gate: PASS (/home/yrslf/alpbahos-r53/build/iso-work/live-root: signed catalog accepted, changed catalog refused, alpbuild present)
+[build-iso 00:39:03] live user, autologin, installer launcher
+[build-iso 00:39:03] Calamares configuration and branding
+[build-iso 00:39:03] sddm autologin (live only), empty fstab and machine-id
+[build-iso 00:39:03] dracut initramfs (dmsquash-live) for 7.1.8-alpbahos
+[build-iso 00:39:45] r53 overlay applied
+[build-iso 00:39:45] ISO tree and squashfs
+[build-iso 00:42:45] squashfs OK (267680 entries)
+[build-iso 00:42:45] GRUB modules and images
+[build-iso 00:42:46] xorriso
+Work copy retained at /home/yrslf/alpbahos-r53/build/iso-work/live-root
+
+==== build-iso summary ====
+ISO:    /home/yrslf/alpbahos-r53/build/images/alpbahos-beta-0.9-2026-11-25-r53b.iso (6.0G, 6348640256 bytes)
+sha256: 29798efcc4836c2aaaf719ded1d679aee12d8582a33ff7adee28d5c6dc8a90c7
+source: /home/yrslf/alpbahos-r53/build/lfs13-snapshots/r4-iso-src-2026-11-25 (read-only)
+logs:   /home/yrslf/alpbahos-r53/build/lfs13-logs/iso-beta-0.9/build
+BUILD rc=0

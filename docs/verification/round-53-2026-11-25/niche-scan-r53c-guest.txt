@@ -1,0 +1,187 @@
+alpbahOS niş hata taraması — 2026-11-26T02:03:59+03:00 — alpbahOS 0.9 Beta — 7.1.8-alpbahos
+
+== 1. Ses (PipeWire eklentileri)
+  OK    spa alsa
+  OK    spa audioconvert
+  OK    Bluetooth ses (bluez5)
+  OK    spa v4l2
+  UYARI libcamera SPA yok — bazı dahili/MIPI kameralar görünmez
+  UYARI spa vulkan yok
+  OK    spa filter-graph
+  OK    BT codec SBC
+  UYARI BT codec aac yok (kalite/LE Audio sınırlı)
+  UYARI BT codec aptx yok (kalite/LE Audio sınırlı)
+  UYARI BT codec ldac yok (kalite/LE Audio sınırlı)
+  UYARI BT codec lc3 yok (kalite/LE Audio sınırlı)
+  UYARI BT codec opus yok (kalite/LE Audio sınırlı)
+  OK    bluez-hardware.conf
+  UYARI libpipewire-module-zeroconf-discover yok
+  UYARI libpipewire-module-raop-discover yok
+  OK    libpipewire-module-echo-cancel
+  OK    libpipewire-module-filter-chain
+  OK    pactl
+  OK    en az bir ses çıkışı
+
+== 2. Bluetooth
+  UYARI adaptör yok/kapalı
+  UYARI btusb autosuspend açık (ucuz dongle'lar kopabilir)
+
+== 3. Dosya önizleme / KIO
+  OK    önizleme imagethumbnail
+  OK    önizleme jpegthumbnail
+  OK    önizleme svgthumbnail
+  OK    önizleme textthumbnail
+  OK    önizleme directorythumbnail
+  OK    önizleme opendocumentthumbnail
+  UYARI video önizlemesi yok (ffmpegthumbs)
+  UYARI EXR önizlemesi yok
+  UYARI RAW foto önizlemesi yok
+  UYARI PDF/PS önizlemesi yok (kdegraphics-thumbnailers)
+  OK    KIO thumbnail:/
+  UYARI sftp:/ yok — Dolphin'den SSH sunucusuna bağlanılamaz
+  UYARI smb:/ yok — Windows paylaşımları açılmaz
+  UYARI mtp:/ yok — telefon dosyaları Dolphin'de açılmaz
+  UYARI KIO recentlyused yok
+  UYARI KIO archive yok
+  UYARI KIO man yok
+  UYARI KIO fish yok
+  UYARI KIO filter yok
+
+== 4. Resim biçimleri (Qt / GTK)
+  OK    Qt webp
+  UYARI Qt avif biçimi yok
+  UYARI Qt heif biçimi yok
+  UYARI Qt jxl biçimi yok
+  OK    Qt tiff
+  OK    Qt svg
+  OK    Qt kimg_psd
+  OK    Qt kimg_xcf
+  UYARI Qt kimg_ora biçimi yok
+  UYARI Qt kimg_raw biçimi yok
+  UYARI GTK svg yükleyici yok
+  UYARI GTK webp yükleyici yok
+  UYARI GTK avif yükleyici yok
+  UYARI GTK heif yükleyici yok
+  UYARI GTK jxl yükleyici yok
+
+== 5. Fontlar (glif kapsamı)
+  OK    CJK/ayraç ・ (Noto Sans CJK HK)
+  OK    Çince 中 (Noto Sans CJK HK)
+  OK    Japonca あ (Noto Sans CJK HK)
+  OK    Korece 가 (Noto Sans CJK HK)
+  OK    Arapça ا (DejaVu Sans Mono)
+  OK    İbranice א (DejaVu Sans)
+  UYARI Devanagari अ glifi yok (U+0905) — kutu görünür
+  UYARI Tayca ก glifi yok (U+0E01) — kutu görünür
+  OK    Kiril А (Adwaita Mono)
+  OK    Yunanca Ω (DejaVu Math TeX Gyre)
+  OK    ok → (DejaVu Math TeX Gyre)
+  OK    emoji 😀 (DejaVu Sans)
+  OK    sembol ☃ (DejaVu Sans Mono)
+  OK    matematik 𝐀 (DejaVu Math TeX Gyre)
+  OK    Türkçe ğ (DejaVu Math TeX Gyre)
+  OK    Türkçe İ (DejaVu Math TeX Gyre)
+  OK    fc-match sans-serif → Inter Variable
+  OK    fc-match serif → DejaVu Serif
+  OK    fc-match monospace → JetBrains Mono
+  OK    fc-match emoji → Noto Color Emoji
+
+== 6. Video / donanım hızlandırma
+  OK    ffmpeg h264 çözücü
+  OK    ffmpeg hevc çözücü
+  OK    ffmpeg av1 çözücü
+  OK    ffmpeg vp9 çözücü
+  OK    VA-API sürücüsü: iHD_drv_video.so nouveau_drv_video.so r600_drv_video.so radeonsi_drv_video.so virtio_gpu_drv_video.so 
+  OK    Vulkan ICD: intel_hasvk_icd.x86_64.json intel_icd.x86_64.json lvp_icd.x86_64.json radeon_icd.x86_64.json 
+  OK    gst playbin
+  UYARI gst x264enc yok
+  UYARI gst vaapih264dec yok
+  UYARI gst nvh264dec yok
+  UYARI gst avdec_h264 yok
+  UYARI gst pipewiresrc yok
+
+== 7. Masaüstü entegrasyonu
+  OK    static hostname: alpbahos-test
+  OK    portal FileChooser
+  OK    portal ScreenCast
+  OK    portal Screenshot
+  OK    portal Settings
+  OK    portal OpenURI
+  OK    portal Secret
+  OK    portal Notification
+  OK    portal Inhibit
+  OK    portal Background
+  OK    portal GlobalShortcuts
+  OK    portal RemoteDesktop
+  OK    polkit ajanı
+  OK    text/html → firefox.desktop
+  OK    x-scheme-handler/http → firefox.desktop
+  OK    x-scheme-handler/https → firefox.desktop
+  OK    application/pdf → okularApplication_pdf.desktop
+  OK    image/png → org.kde.gwenview.desktop
+  OK    image/jpeg → org.kde.gwenview.desktop
+  OK    video/mp4 → vlc.desktop
+  OK    audio/mpeg → vlc.desktop
+  OK    inode/directory → org.kde.dolphin.desktop
+  OK    text/plain → org.kde.kwrite.desktop
+  OK    application/zip → org.kde.ark.desktop
+  UYARI x-scheme-handler/mailto için varsayılan uygulama yok
+  UYARI bozuk kısayol: gvim.desktop → gvim yok
+  UYARI Türkçe hunspell sözlüğü yok
+  UYARI Flatpak GTK uygulamaları Breeze temasını alamaz (org.gtk.Gtk3theme.Breeze yok)
+
+== 8. Dosya sistemleri ve diskler
+  OK    çekirdek exfat
+  OK    çekirdek ntfs3
+  OK    çekirdek vfat
+  OK    çekirdek btrfs
+  OK    çekirdek xfs
+  OK    çekirdek f2fs
+  OK    mkfs.exfat
+  OK    mkfs.vfat
+  OK    mkfs.ntfs
+  OK    mkfs.btrfs
+  OK    fsck.exfat
+  OK    ntfs-3g
+  OK    smartctl
+  OK    nvme
+
+== 9. Eksik kütüphane (ldd) — eklenti dizinleri
+  OK    eklentilerde eksik kütüphane yok
+
+== 10. Açılış günlüğünden ipuçları
+  UYARI portal: Could not register app ID: App info not found for 'org.kde.ActivityManager'
+  UYARI portal: Could not register app ID: App info not found for 'org.kde.baloo'
+  UYARI portal: Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'
+  UYARI portal: Could not register app ID: App info not found for 'org.kde.krunner'
+  UYARI portal: Could not register app ID: App info not found for 'org.kde.ksmserver'
+  OK    segfault yok
+  OK    başarısız servis yok
+
+== 11. Donanım sürücüsü olmayan aygıtlar
+
+== 12. Temel araçlar
+  OK    ssh
+  OK    scp
+  OK    lspci
+  OK    lsusb
+  OK    nano
+  OK    htop
+  UYARI wl-copy yok
+  OK    7z
+  UYARI unrar yok
+  OK    unzip
+  OK    zip
+  OK    curl
+  OK    wget
+  UYARI git yok
+  OK    rsync
+  UYARI glxinfo yok
+  UYARI eglinfo yok
+  UYARI vulkaninfo yok
+  OK    xdg-open
+  UYARI fwupdmgr yok
+  UYARI powerprofilesctl yok
+  UYARI kdeconnect-cli yok
+
+== ÖZET: 0 HATA, 53 UYARI, 102 OK — rapor: /tmp/nis-r53.txt

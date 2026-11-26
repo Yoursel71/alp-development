@@ -1,0 +1,20 @@
+#!/bin/bash
+# r53 kurulu sistem kontrolü (misafirde çalışır). Rapor ana makineye PUT ile gider.
+H=10.0.2.2; R=/tmp/r53-kontrol.txt
+{
+echo "== kimlik"; date -Is; id; echo "SHELL=$SHELL"; getent passwd "$USER" | cut -d: -f7
+echo "== hostname"; cat /etc/hostname; hostnamectl --static 2>&1; hostnamectl hostname 2>&1; grep -v '^#' /etc/hosts | head -5
+echo "== bash"; bash -ic 'declare -F pathappend; complete -p alp; echo "BLE=${BLE_VERSION-yok}"; echo "PS1=$PS1"' 2>&1 | tail -5
+echo "== fastfetch"; fastfetch --pipe true 2>&1 | head -8
+echo "== eklentiler"; ls /usr/lib/plugins/kf6/kio/thumbnail.so /usr/lib/spa-0.2/bluez5/ /usr/share/spa-0.2/bluez5/ 2>&1
+echo "== font"; fc-match 'Noto Sans CJK SC'; fc-list :charset=30FB family | head -2
+echo "== duvar kagitlari"; ls /usr/share/wallpapers/alpbahOS-Gol/contents/images/; ls /usr/share/wallpapers/*/contents/images/*.jpg 2>/dev/null | grep -c alpbahOS
+echo "== araclar"; for t in ssh lspci lsusb nano htop mkfs.exfat; do printf '%s: ' $t; command -v $t || echo YOK; done; ssh -V 2>&1; lspci | head -3; lsusb | head -3
+echo "== modprobe"; cat /usr/lib/modprobe.d/alpbahos-btusb.conf
+echo "== servisler"; systemctl --failed --no-legend; systemctl --user --failed --no-legend; coredumpctl list --no-pager 2>&1 | tail -3
+echo "== hata gunlugu"; journalctl -b -p err -q --no-pager | tail -15
+echo "== bellek"; free -m | head -2
+} > $R 2>&1
+curl -s -T $R http://$H/up/r53-kontrol.txt
+curl -s -o /tmp/nis http://$H/nis && bash /tmp/nis /tmp/nis-r53.txt > /dev/null 2>&1; curl -s -T /tmp/nis-r53.txt http://$H/up/nis-r53.txt
+echo "KONTROL BITTI"; tail -3 /tmp/nis-r53.txt

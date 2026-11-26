@@ -1,0 +1,42 @@
+# /etc/bashrc — alpbahOS system-wide settings for interactive Bash (r53, SHELL-BASH-01: Bash is the default shell).
+# Sourced by ~/.bashrc (see /etc/skel/.bashrc). Your own settings go into ~/.bashrc or ~/.bashrc.d/*.sh.
+[[ $- == *i* ]] || return
+
+# PATH helpers from /etc/profile; profile.d scripts (qt6.sh) need them even in non-login shells.
+if ! declare -F pathappend >/dev/null; then
+  pathremove () { local IFS=":"; local NEWPATH; local DIR; local PATHVARIABLE=${2:-PATH}
+    for DIR in ${!PATHVARIABLE}; do [ "$DIR" != "$1" ] && NEWPATH=${NEWPATH:+$NEWPATH:}$DIR; done
+    export $PATHVARIABLE="$NEWPATH"; }
+  pathprepend () { pathremove $1 $2; local PATHVARIABLE=${2:-PATH}; export $PATHVARIABLE="$1${!PATHVARIABLE:+:${!PATHVARIABLE}}"; }
+  pathappend () { pathremove $1 $2; local PATHVARIABLE=${2:-PATH}; export $PATHVARIABLE="${!PATHVARIABLE:+${!PATHVARIABLE}:}$1"; }
+  for script in /etc/profile.d/*.sh; do [ -r "$script" ] && . "$script"; done; unset script
+fi
+
+# ble.sh: grey history suggestions (accept with the right arrow) and syntax colours, like the old Zsh profile.
+# Suggestions are never run by themselves. Turn off with: export ALPBAHOS_NO_BLESH=1 (in ~/.bashrc, before /etc/bashrc).
+if [[ -z ${ALPBAHOS_NO_BLESH-} && ${TERM-dumb} != dumb && -r /usr/share/blesh/ble.sh ]]; then
+  source /usr/share/blesh/ble.sh --noattach
+fi
+
+HISTSIZE=20000; HISTFILESIZE=20000; HISTCONTROL=ignoreboth; shopt -s histappend checkwinsize
+PS1='\[\e[38;5;39m\]\u@\h\[\e[0m\]:\[\e[38;5;75m\]\w\[\e[0m\]\$ '
+alias ls='ls --color=auto' ll='ls -l --color=auto' la='ls -A --color=auto' grep='grep --color=auto'
+
+# Tab completion for alp (same list as the old Zsh completion).
+_alp_bash() {
+  local cur=${COMP_WORDS[COMP_CWORD]}
+  if (( COMP_CWORD == 1 )); then
+    COMPREPLY=($(compgen -W "search info list install remove upgrade autoremove update check recover protect unprotect help" -- "$cur"))
+  else
+    case ${COMP_WORDS[1]} in
+      install|info|remove|upgrade|protect|unprotect)
+        COMPREPLY=($(compgen -W "$(python3 -I -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1],encoding="utf-8")).get("entries",{}).keys()))' "${ALP_INDEX:-/usr/share/alp/index.json}" 2>/dev/null)" -- "$cur")) ;;
+    esac
+  fi
+}
+complete -F _alp_bash alp
+
+if [[ ${BLE_VERSION-} ]]; then
+  bleopt complete_auto_delay=300 complete_menu_style=dense exec_elapsed_mark= prompt_eol_mark=''
+  ble-face auto_complete='fg=#8ea2af'
+fi

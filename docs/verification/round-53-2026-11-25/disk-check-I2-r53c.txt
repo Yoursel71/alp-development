@@ -1,0 +1,23 @@
+== disk check I2 (/home/yrslf/alpbahOS/scratch-lfs-bench/images/inst-uefi-gpt-r53c.raw, root /dev/loop0p2, partitions: 2)
+owner of /: 0:0
+passwd uid 1000-59999: testuser:1000:1000 
+group gid 1000: testuser
+live in passwd/group: 0/0; /home: testuser 
+uid/gid 1000 owned outside /home/testuser: []
+empty shadow passwords: []
+polkit rules.d: 
+live-only paths present: []
+sddm [Autologin]: Relogin=false Session=plasma  
+sddm.conf.d User lines: []
+NM enabled: 1; networkd units enabled: 0
+NM conf: dhcp=internal dns=systemd-resolved 
+firmware: WHENCE yes files 5290; wpa_supplicant yes
+installer logs: 
+sudo: setuid sudoers.d: 10-alpbahos-wheel 10-installer  wheel lines: %wheel ALL=(ALL) ALL %wheel ALL=(ALL) ALL 
+localtime: /usr/share/zoneinfo/Europe/Istanbul; LANG=tr_TR.UTF-8 LC_TIME=tr_TR.UTF-8 
+units enabled: firewall yes zram yes
+login shell of uid 1000: /bin/bash
+drivers marker: none; driver service enabled: no
+print: avahi yes, cups-browsed yes; hosts: mymachines mdns4_minimal [NOTFOUND=return] resolve [!UNAVAIL=return] files myhostname dns; mDNS rule: 1
+remount-fs in sysinit: yes
+sddm.conf weston lines: 0

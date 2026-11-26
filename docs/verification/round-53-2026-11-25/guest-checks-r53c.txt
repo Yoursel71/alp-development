@@ -1,0 +1,72 @@
+== kimlik
+2026-11-26T02:03:59+03:00
+uid=1000(testuser) gid=1000(testuser) gruplar=1000(testuser),11(audio),12(video),19(lpadmin),24(input),97(wheel),999(users)
+SHELL=/bin/bash
+/bin/bash
+== hostname
+alpbahos-test
+alpbahos-test
+alpbahos-test
+127.0.0.1  localhost
+::1        localhost ip6-localhost ip6-loopback
+ff02::1    ip6-allnodes
+ff02::2    ip6-allrouters
+127.0.1.1  alpbahos-test
+== bash
+pathappend
+complete -F _alp_bash alp
+BLE=yok
+PS1=\[\e[38;5;39m\]\u@\h\[\e[0m\]:\[\e[38;5;75m\]\w\[\e[0m\]\$ 
+== fastfetch
+                                                 testuser@alpbahos-test
+                       ##                        ----------------------
+                      ####                       OS  alpbahOS 0.9 Beta x86_64
+                     #######                     Kernel  Linux 7.1.8-alpbahos
+                   #####+####                    Uptime  3 mins
+                  ##### -+####  #                Shell  bash 5.3.0
+             #   ####   ---+#######              Desktop Environment  KDE Plasma 6.7.4
+            ########     ---+#######             Window Manager  KWin (Wayland)
+== eklentiler
+/usr/lib/plugins/kf6/kio/thumbnail.so
+
+/usr/lib/spa-0.2/bluez5/:
+libspa-bluez5.so
+libspa-codec-bluez5-faststream.so
+libspa-codec-bluez5-hfp-cvsd.so
+libspa-codec-bluez5-hfp-msbc.so
+libspa-codec-bluez5-sbc.so
+
+/usr/share/spa-0.2/bluez5/:
+bluez-hardware.conf
+== font
+NotoSansCJK-VF.ttc: "Noto Sans CJK SC" "Regular"
+Noto Sans CJK HK
+Noto Sans CJK KR
+== duvar kagitlari
+1920x1080.png
+3840x2160.png
+5
+== araclar
+ssh: /usr/bin/ssh
+lspci: /usr/bin/lspci
+lsusb: /usr/bin/lsusb
+nano: /usr/bin/nano
+htop: /usr/bin/htop
+mkfs.exfat: /usr/sbin/mkfs.exfat
+OpenSSH_10.6p2, OpenSSL 4.0.1 9 Jun 2026
+00:00.0 Host bridge: Intel Corporation 82G33/G31/P35/P31 Express DRAM Controller
+00:01.0 VGA compatible controller: Red Hat, Inc. Virtio 1.0 GPU (rev 01)
+00:02.0 Ethernet controller: Red Hat, Inc. Virtio network device
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 0627:0001 Adomax Technology Co., Ltd QEMU Tablet
+Bus 001 Device 003: ID 0627:0001 Adomax Technology Co., Ltd QEMU Tablet
+== modprobe
+# alpbahOS r53 (BT-CSR-CLONE-01): ucuz CSR klonu USB Bluetooth adaptörleri autosuspend ile bağlanırken kopuyor
+options btusb enable_autosuspend=0
+== servisler
+No coredumps found.
+== hata gunlugu
+Kas 26 02:01:17 alpbahos-test kernel: virt/tdx: TDX not supported by the host platform
+== bellek
+               total        used        free      shared  buff/cache   available
+Mem:            5911        1069        3741          50        1376        4841

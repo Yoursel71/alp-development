@@ -88,7 +88,10 @@ def shot(name, head=None):
     call({"execute": "screendump", "arguments": args})
     time.sleep(1)
     png = os.path.join(RUN, name + ".png")
-    subprocess.run(["convert", ppm, png], stderr=subprocess.DEVNULL)
+    try:
+        subprocess.run(["convert", ppm, png], stderr=subprocess.DEVNULL)
+    except FileNotFoundError:
+        pass  # no ImageMagick on the host: the .ppm is still written
     print(ppm)
 
 

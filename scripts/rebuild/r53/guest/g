@@ -1,0 +1,13 @@
+#!/bin/bash
+# bash g <kod>: uygulamayı ayrı başlatır ve bu Konsole penceresini kapatır (ekran görüntüsü temiz kalsın).
+case $1 in
+  wp) c="systemsettings kcm_wallpaper" ;; renk) c="systemsettings kcm_colors" ;; bilgi) c="kinfocenter" ;;
+  izle) c="plasma-systemmonitor" ;; hos) c="alpbah-hosgeldin" ;; dol) c="dolphin /usr/share/wallpapers" ;;
+  ofis) c="libreoffice --writer --norestore" ;; guncel) c="konsole --hold -e alpbahos-update --check" ;;
+  res) mkdir -p ~/Resimler/Örnek; for n in Akis AlpGecesi Aurora Daglar DijitalDag Gol Topo YansiyanDag; do cp -n /usr/share/wallpapers/alpbahOS-$n/contents/images/1920x1080.png ~/Resimler/Örnek/$n.png; done
+       kwriteconfig6 --file dolphinrc --group IconsMode --key PreviewSize 160; kwriteconfig6 --file dolphinrc --group IconsMode --key IconSize 160
+       c="dolphin $HOME/Resimler/Örnek" ;;
+  *) echo "bilinmeyen kod"; exit 1 ;;
+esac
+setsid -f $c > /dev/null 2>&1
+k=$(ps -o ppid= -p $PPID | tr -d ' '); sleep 1; kill $k 2>/dev/null

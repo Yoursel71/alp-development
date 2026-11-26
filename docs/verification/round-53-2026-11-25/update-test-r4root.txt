@@ -1,0 +1,12 @@
+Güncelleme: 2026.11.26.1
+ - 10 alpbahOS duvar kağıdını kayıpsız 3840×2160 PNG olarak yenile
+ - Duvar kağıdı küçük önizlemelerini ekle
+ - Canlı ve kurulu alpbahOS için imzalı sistem güncelleyicisi ekle
+ - Resim, belge ve klasör önizlemeleri (Dolphin ve duvar kâğıdı listesi)
+ - Bluetooth ses: hoparlör ve kulaklık bağlanır (PipeWire bluez5 + SBC)
+ - Çince/Japonca/Korece yazı tipi (Discord gibi uygulamalarda kutu karakterler gider)
+ - Ucuz USB Bluetooth adaptörlerinin kopmasına karşı ayar
+ - fastfetch alpbahOS logosu, 1920x1080 keskin duvar kâğıtları
+ - ssh, scp, lspci, lsusb, nano, htop, exFAT araçları; ble.sh (bash önerileri)
+Güncelleme kuruldu: 2026.11.26.1
+Değişikliklerin tamamını görmek için oturumu kapatıp açın.
