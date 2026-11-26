@@ -2,9 +2,9 @@
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": { "type": "file", "source": "/usr/share/fastfetch/alpbahos-logo.txt",
-            "color": { "1": "blue", "2": "cyan", "3": "yellow", "4": "cyan" },
+            "color": { "1": "38;2;47;109;181", "2": "38;2;0;174;239", "3": "1;38;2;247;247;248", "4": "38;2;249;151;16" },
             "padding": { "top": 1, "left": 2, "right": 3 } },
-  "display": { "separator": "  ", "color": { "keys": "cyan", "title": "blue" } },
+  "display": { "separator": "  ", "color": { "keys": "38;2;0;174;239", "title": "1;38;2;0;174;239", "separator": "38;2;47;109;181", "output": "38;2;200;214;226" } },
   "modules": [ "title", "separator", "os", "kernel", "uptime", "packages", "shell", "de", "wm", "terminal",
                "cpu", "gpu", "memory", "disk", "locale", "break", "colors" ]
 }
