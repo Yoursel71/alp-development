@@ -12,7 +12,7 @@ qt_add_qml_module(alpbah-hosgeldin
     URI AlpbahHosgeldin
     VERSION 1.0
     QML_FILES Main.qml Mantik.qml Dugme.qml Segment.qml
-    RESOURCES mark.png
+    RESOURCES mark.png tur/masaustu.jpg tur/menu.jpg tur/dolphin.jpg tur/ayarlar.jpg tur/terminal.jpg tur/guncelleme.jpg
 )
 target_link_libraries(alpbah-hosgeldin PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets)
 install(TARGETS alpbah-hosgeldin RUNTIME DESTINATION bin)

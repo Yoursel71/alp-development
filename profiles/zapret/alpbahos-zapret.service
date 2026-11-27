@@ -1,0 +1,18 @@
+[Unit]
+Description=alpbahOS zapret: Discord ve Roblox erişimi (TLS bölme, yalnız bu adlar)
+Documentation=https://github.com/bol-van/zapret
+After=network-online.target
+Wants=network-online.target
+# a zapret the user installed by hand (/opt/zapret) keeps working; this one stays off then
+ConditionPathExists=!/etc/systemd/system/multi-user.target.wants/zapret.service
+
+[Service]
+Type=simple
+ExecStartPre=/usr/lib/alpbahos-zapret/zapret-kur start
+ExecStart=/usr/lib/alpbahos-zapret/tpws-calistir
+ExecStopPost=/usr/lib/alpbahos-zapret/zapret-kur stop
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

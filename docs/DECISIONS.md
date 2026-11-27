@@ -51,7 +51,7 @@ Status labels:
 | D127 | Accepted (user) | Preinstalled apps: Dolphin, Konsole, Kate/KWrite, Okular, Gwenview, Ark (already built) + LibreOffice, VLC and Firefox (default browser). KDE Edu is not preinstalled. | D21 apps part, P09 | Q30, Q31 |
 | D128 | Accepted (user) | GPU drivers: open-source Mesa drivers preinstalled; the NVIDIA proprietary driver is a separate package installable with one command/click. | D21 driver part | Q32 |
 | D129 | Accepted (user) | Steam: supported natively thanks to multilib (D111). | reverses D35 Steam part | Q33 |
-| D130 | Accepted (user) | Wine: provided through Bottles (Flatpak), not a system Wine build. | D22 Wine part, D35 | Q34 |
+| D130 (Superseded by D189 for the Wine route) | Accepted (user) | Wine: provided through Bottles (Flatpak), not a system Wine build. | D22 Wine part, D35 | Q34 |
 | D131 | Accepted (user) | Microsoft Office is not a target; LibreOffice handles Word files. | D22 Word part, D23, OFFICE-01 | Q35 |
 | D132 | Accepted (user) | Add Xwayland so X11 apps run inside the Wayland session. | closes v1 open "X11" | Q36 |
 | D133 | Accepted (user) | Bring back the KDE screen locker (KScreenLocker). | closes v1 open "screen lock" | Q37 |
@@ -121,6 +121,10 @@ Status labels:
 
 There are no other open user decisions as of 2026-11-06.
 
+| D189 | Accepted (user, 2026-11-27, 20-question round) | Windows switchers: a `.exe/.msi` opens with the alpbahOS helper (`profiles/windows-apps/exe-ac`): known installers offer the Flathub Linux app first, everything else runs with the **Wine Flatpak** (`org.winehq.Wine`, installed by alp on first use). Bottles stays in the menu but is no longer the Wine route. | D130 | user answers 2026-11-27 |
+| D190 | Accepted (user, 2026-11-27) | zapret (tpws, upstream v72.13, hostlist Discord + Roblox only) ships in the system and is **on for everyone** (`alpbahos-zapret.service`, wanted by multi-user.target through a drop-in; `systemctl mask alpbahos-zapret` turns it off; a hand-installed `/opt/zapret` keeps priority). | — | user answers 2026-11-27 |
+| D191 | Accepted (user, 2026-11-27) | Game mode is turned on by hand (taskbar pin, Meta+Alt+G), not automatically; Feral GameMode is part of the system; Steam installs offer Proton-GE (no MangoHud). `alp doctor` + menu "Sistem Kontrolü". Welcome becomes a step-by-step guide (look incl. light/dark and Windows-style taskbar, update, popular apps, Windows guide, system tour) and is shown once more to existing users. Snapshots, KDE Connect, scanner and printer wizard: not now. | D121 (extends) | user answers 2026-11-27 |
+| D192 | Accepted (user, 2026-11-27) | Exception to D188: the ISO is **respun** from the last release ISO with the published updates applied (no full rebuild), after big updates, and goes to the Internet Archive only; the wallpapers are offered as a separate download next to it. Reason: r53c installs have no update notifier, so new downloads must carry it. | D188 (narrows) | user answers 2026-11-27 |
 ## Principles kept from v1 (not re-asked, still valid)
 
 - Build the LFS base from source; customise existing open-source desktop/apps (v1 D04, D14). Do not write a kernel, compositor, browser or dependency solver from scratch.

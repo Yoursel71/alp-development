@@ -73,7 +73,7 @@ def test_first_run_then_marker(env):
     tmp, e = env
     assert run(e, "ilk-acilis-mi").returncode == 0
     assert run(e, "gec").returncode == 0
-    assert (tmp / "config" / "alpbah-hosgeldin.tamam").exists()
+    assert (tmp / "config" / "alpbah-hosgeldin.tamam-v3").exists()
     assert run(e, "ilk-acilis-mi").returncode == 1
     assert log(tmp) == []  # "gec" changes nothing in the session
 
@@ -96,7 +96,7 @@ def test_theme_sets_wallpaper(env, tema, path):
             f"--group General --key Image file://{path}/") in log(tmp)
     assert "kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image" in log(tmp)
     assert "kilit ekranı" in r.stdout
-    assert (tmp / "config" / "alpbah-hosgeldin.tamam").exists()
+    assert (tmp / "config" / "alpbah-hosgeldin.tamam-v3").exists()
 
 
 @pytest.mark.parametrize("gorunum", ["solid", "glass"])
@@ -112,7 +112,7 @@ def test_glass_refused_fails_and_keeps_first_run(env):
     r = run(e, "uygula", "--tema", "alpbahos", "--gorunum", "glass", "--cubuk", "sol")
     assert r.returncode == 2
     assert "Görünüm uygulanmadı" in r.stderr
-    assert not (tmp / "config" / "alpbah-hosgeldin.tamam").exists()
+    assert not (tmp / "config" / "alpbah-hosgeldin.tamam-v3").exists()
 
 
 @pytest.mark.parametrize("cubuk,center,spacers", [("sol", "false", 0), ("orta", "true", 2)])

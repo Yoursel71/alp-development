@@ -1,0 +1,42 @@
+#!/bin/sh
+# alpbahOS (ZAPRET-01, owner 2026-11-27: on for everyone). Discord and Roblox are blocked in Türkiye by DPI on the
+# TLS name; tpws splits the TLS ClientHello of those hosts only (hostlist) so the filter does not see it. All other
+# HTTPS passes through tpws unchanged. IPv4 only, like the owner's working setup. To turn it off:
+#   sudo systemctl mask --now alpbahos-zapret
+# Extra host names (one per line) can go into /etc/alpbahos/zapret-ekstra.txt.
+set -e
+IPT=iptables
+CHAIN=ALPBAHOS_ZAPRET
+USER_NAME=alpbahos-tpws
+PORT=988
+ADDR=127.0.0.127
+
+case "$1" in
+start)
+    # tpws drops root to this user; its own connections are not redirected (no systemd-sysusers in the image)
+    id -u "$USER_NAME" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /var/empty \
+        --shell /usr/sbin/nologin --comment "alpbahOS zapret tpws" "$USER_NAME"
+    uid=$(id -u "$USER_NAME")
+    $IPT -t nat -N $CHAIN 2>/dev/null || $IPT -t nat -F $CHAIN
+    for net in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 224.0.0.0/4 240.0.0.0/4; do
+        $IPT -t nat -A $CHAIN -d $net -j RETURN
+    done
+    $IPT -t nat -A $CHAIN -m owner --uid-owner "$uid" -j RETURN
+    $IPT -t nat -A $CHAIN -p tcp --dport 443 -j DNAT --to-destination $ADDR:$PORT
+    $IPT -t nat -C OUTPUT -p tcp --dport 443 -j $CHAIN 2>/dev/null || $IPT -t nat -I OUTPUT -p tcp --dport 443 -j $CHAIN
+    ;;
+stop)
+    while $IPT -t nat -D OUTPUT -p tcp --dport 443 -j $CHAIN 2>/dev/null; do :; done
+    $IPT -t nat -F $CHAIN 2>/dev/null || true
+    $IPT -t nat -X $CHAIN 2>/dev/null || true
+    ;;
+hosts)
+    hosts=discord.com,discordapp.com,discord.gg,discordapp.net,discord.media,discordcdn.com,discordstatus.com,discord.new,discord.gift,roblox.com,rbx.com,robloxusercontent.com,robloxusers.com,roblox-dev.com,robloxgames.com,vinegarhq.org
+    if [ -r /etc/alpbahos/zapret-ekstra.txt ]; then
+        extra=$(grep -v '^[[:space:]]*#' /etc/alpbahos/zapret-ekstra.txt | tr -s ' \t\r\n' ',' | sed 's/^,//; s/,$//')
+        [ -n "$extra" ] && hosts="$hosts,$extra"
+    fi
+    echo "$hosts"
+    ;;
+*) echo "kullanım: $0 start|stop|hosts" >&2; exit 2 ;;
+esac

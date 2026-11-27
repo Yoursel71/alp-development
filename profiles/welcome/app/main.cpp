@@ -24,6 +24,8 @@ static const char *APPLY_TOOL = "alpbah-hosgeldin-uygula";
 class Backend : public QObject
 {
     Q_OBJECT
+    QHash<QString, QProcess *> m_isler;
+    QHash<QString, QString> m_cikti;
 public:
     using QObject::QObject;
 
@@ -77,6 +79,102 @@ public:
         return found.isEmpty() ? onizleme : images.filePath(found.first());
     }
 
+    // WELCOME-03 (owner 2026-11-27): long jobs run without freezing the window. The QML side names a job and, for
+    // app installs, Flathub ids; both are checked against fixed lists here. Output lines arrive as isSatiri, the end
+    // as isBitti(is, kod, cikti).
+    Q_INVOKABLE bool baslat(const QString &is, const QStringList &ogeler = {})
+    {
+        static const QStringList uygulamalar = {
+            QStringLiteral("com.discordapp.Discord"), QStringLiteral("org.telegram.desktop"),
+            QStringLiteral("com.rtosta.zapzap"), QStringLiteral("com.spotify.Client"),
+            QStringLiteral("org.videolan.VLC"), QStringLiteral("com.obsproject.Studio"),
+            QStringLiteral("com.google.Chrome"), QStringLiteral("com.opera.Opera"),
+            QStringLiteral("com.brave.Browser"), QStringLiteral("com.valvesoftware.Steam"),
+            QStringLiteral("com.heroicgameslauncher.hgl"), QStringLiteral("net.lutris.Lutris"),
+            QStringLiteral("org.prismlauncher.PrismLauncher")};
+        if (m_isler.contains(is))
+            return false;
+        QString program;
+        QStringList args;
+        if (is == QLatin1String("guncelleme-denetle")) {
+            program = QStringLiteral("alpbahos-update");
+            args = {QStringLiteral("--check")};
+        } else if (is == QLatin1String("guncelleme-kur")) {
+            program = QStringLiteral("pkexec");
+            args = {QStringLiteral("/usr/bin/alpbahos-update"), QStringLiteral("--yes")};
+        } else if (is == QLatin1String("uygulama-kur")) {
+            if (ogeler.isEmpty())
+                return false;
+            for (const QString &id : ogeler)
+                if (!uygulamalar.contains(id))
+                    return false;
+            // one password prompt for all; ids are from the fixed list above, passed as separate arguments
+            program = QStringLiteral("pkexec");
+            args = {QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                    QStringLiteral("flatpak update --appstream --noninteractive >/dev/null 2>&1; rc=0; "
+                                   "for id; do echo \"BASLA $id\"; ALP_NO_SPINNER=1 /usr/bin/alp install --yes \"$id\" "
+                                   "</dev/null && echo \"TAMAM $id\" || { echo \"HATA $id\"; rc=1; }; done; exit $rc"),
+                    QStringLiteral("sh")};
+            args += ogeler;
+        } else if (is == QLatin1String("renk-koyu") || is == QLatin1String("renk-acik")) {
+            program = QStringLiteral("plasma-apply-colorscheme");
+            args = {is == QLatin1String("renk-koyu") ? QStringLiteral("alpbah-dark") : QStringLiteral("BreezeLight")};
+        } else {
+            return false;
+        }
+        auto *p = new QProcess(this);
+        p->setProcessChannelMode(QProcess::MergedChannels);
+        m_isler.insert(is, p);
+        connect(p, &QProcess::readyRead, this, [this, p, is] {
+            while (p->canReadLine()) {
+                const QString line = QString::fromUtf8(p->readLine()).trimmed();
+                m_cikti[is] += line + QLatin1Char('\n');
+                if (!line.isEmpty())
+                    Q_EMIT isSatiri(is, line);
+            }
+        });
+        connect(p, &QProcess::finished, this, [this, p, is](int code, QProcess::ExitStatus st) {
+            m_cikti[is] += QString::fromUtf8(p->readAll());
+            Q_EMIT isBitti(is, st == QProcess::NormalExit ? code : -1, m_cikti.take(is).trimmed());
+            m_isler.remove(is);
+            p->deleteLater();
+        });
+        connect(p, &QProcess::errorOccurred, this, [this, p, is](QProcess::ProcessError e) {
+            if (e != QProcess::FailedToStart)
+                return;
+            Q_EMIT isBitti(is, -1, QStringLiteral("başlatılamadı"));
+            m_isler.remove(is);
+            p->deleteLater();
+        });
+        p->start(program, args);
+        return true;
+    }
+
+    Q_INVOKABLE QStringList kuruluFlatpaklar()
+    {
+        QProcess p;
+        p.start(QStringLiteral("flatpak"), {QStringLiteral("list"), QStringLiteral("--app"),
+                                            QStringLiteral("--columns=application")});
+        p.waitForFinished(20000);
+        return QString::fromUtf8(p.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    }
+
+    Q_INVOKABLE QString renk()
+    {
+        QProcess p;
+        p.start(QStringLiteral("kreadconfig6"), {QStringLiteral("--file"), QStringLiteral("kdeglobals"),
+                                                 QStringLiteral("--group"), QStringLiteral("General"),
+                                                 QStringLiteral("--key"), QStringLiteral("ColorScheme")});
+        p.waitForFinished(5000);
+        return QString::fromUtf8(p.readAllStandardOutput()).trimmed().contains(QLatin1String("Light"))
+            ? QStringLiteral("acik") : QStringLiteral("koyu");
+    }
+
+Q_SIGNALS:
+    void isSatiri(const QString &is, const QString &satir);
+    void isBitti(const QString &is, int kod, const QString &cikti);
+
+public:
     // Quick actions: fixed commands only; the QML side passes an id, never a command line.
     Q_INVOKABLE bool ac(const QString &id)
     {
@@ -88,6 +186,12 @@ public:
             {QStringLiteral("kisayol"), {QStringLiteral("systemsettings"), QStringLiteral("kcm_keys")}},
             {QStringLiteral("bilgi"), {QStringLiteral("kinfocenter")}},
             {QStringLiteral("ayarlar"), {QStringLiteral("systemsettings")}},
+            {QStringLiteral("dolphin"), {QStringLiteral("dolphin")}},
+            {QStringLiteral("terminal"), {QStringLiteral("konsole")}},
+            {QStringLiteral("kontrol"), {QStringLiteral("alp"), QStringLiteral("doctor"), QStringLiteral("--pencere")}},
+            {QStringLiteral("oyunmodu"), {QStringLiteral("oyun-modu")}},
+            {QStringLiteral("guncelleme"), {QStringLiteral("alpbahos-update-gui")}},
+            {QStringLiteral("gorevyoneticisi"), {QStringLiteral("plasma-systemmonitor")}},
         };
         const auto it = komutlar.constFind(id);
         if (it == komutlar.constEnd())

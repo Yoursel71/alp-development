@@ -1,0 +1,4 @@
+#!/bin/sh
+# alpbahOS (ZAPRET-01): tpws with the alpbahOS hostlist; rcvbuf/split settings from the owner's tested config.
+exec /usr/lib/alpbahos-zapret/tpws --user=alpbahos-tpws --bind-addr=127.0.0.127 --port=988 \
+    --filter-tcp=443 --split-pos=2 --oob --hostlist-domains="$(/usr/lib/alpbahos-zapret/zapret-kur hosts)"

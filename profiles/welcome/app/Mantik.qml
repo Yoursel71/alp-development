@@ -13,6 +13,7 @@ QtObject {
     property string cubuk: st.cubuk || "sol"
     readonly property bool glassOk: st.glass_kullanilabilir === true
     readonly property string glassNeden: st.glass_neden || "durum okunamadı"
+    property string renk: backend.renk()
     property string mesaj: ""
     property bool mesgul: false
 
@@ -45,6 +46,12 @@ QtObject {
         } else {
             mesaj = r.hata !== "" ? r.hata : "Seçimler uygulanamadı.";
         }
+    }
+    // WELCOME-03: the wizard applies the look when leaving the Görünüm page and keeps the window open.
+    function uygulaGorunum() {
+        var r = backend.uygula(tema, gorunum, cubuk);
+        backend.baslat(renk === "acik" ? "renk-acik" : "renk-koyu", []);
+        return r.kod === 0 ? "" : (r.hata !== "" ? r.hata : "Seçimler uygulanamadı.");
     }
     function gec() {
         backend.gec();

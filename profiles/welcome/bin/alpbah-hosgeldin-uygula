@@ -24,7 +24,8 @@ import sys
 WALLPAPERS = {"alpbahos": "/usr/share/wallpapers/alpbahOS-Brand", "ataturk": "/usr/share/wallpapers/alpbahOS-Ataturk"}
 STATE_FILE = "alpbahrc"
 STATE_GROUP = "Hosgeldin"
-MARKER = "alpbah-hosgeldin.tamam"
+# WELCOME-03: the step-by-step guide is new, so everyone sees it once more after the update (new marker name)
+MARKER = "alpbah-hosgeldin.tamam-v3"
 
 PANEL_SCRIPT = r"""
 var center = %(center)s;
@@ -49,7 +50,8 @@ t.currentConfigGroup = ["General"];
 // Plasma's own defaults (System Settings, Discover, preferred browser) never appear with blank icons.
 if (!launchers || launchers.length == 0) {
     launchers = [];
-    ["org.kde.dolphin.desktop", "firefox.desktop", "org.kde.konsole.desktop", "libreoffice-writer.desktop"].forEach(function (d) {
+    ["org.kde.dolphin.desktop", "firefox.desktop", "org.kde.konsole.desktop", "libreoffice-writer.desktop",
+     "alpbahos-oyun-modu.desktop"].forEach(function (d) {
         if (applicationExists(d)) launchers.push("applications:" + d);
     });
 }
