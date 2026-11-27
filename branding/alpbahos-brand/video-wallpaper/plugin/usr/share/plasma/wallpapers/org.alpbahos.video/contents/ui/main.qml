@@ -36,7 +36,9 @@ WallpaperItem {
         }
     }
     readonly property bool covered: coveringWindows > 0
-    onCoveredChanged: covered ? player.pause() : player.play()
+    // GAMEMODE-01: "Oyun Modu" stops the video while it is on (config key Paused)
+    readonly property bool shouldPlay: !covered && !root.configuration.Paused
+    onShouldPlayChanged: shouldPlay ? player.play() : player.pause()
 
     MediaPlayer {
         id: player
@@ -44,7 +46,7 @@ WallpaperItem {
         loops: MediaPlayer.Infinite
         videoOutput: output
         audioOutput: AudioOutput { muted: true; volume: 0 }
-        Component.onCompleted: if (!root.covered) play()
+        Component.onCompleted: if (root.shouldPlay) play()
     }
     VideoOutput {
         id: output

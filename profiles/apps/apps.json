@@ -16,7 +16,9 @@
       "uygulama": "Dolphin",
       "desktop": "org.kde.dolphin.desktop",
       "kaynak": "KDE Gear (dolphin v25.08.1 referans)",
-      "mime": ["inode/directory"],
+      "mime": [
+        "inode/directory"
+      ],
       "dogrulama": "upstream",
       "kabul": "Kopyala, geri al, arşiv aç, USB çıkar"
     },
@@ -46,7 +48,9 @@
       "uygulama": "KWrite",
       "desktop": "org.kde.kwrite.desktop",
       "kaynak": "KDE Gear kate deposu (apps/kwrite/data/org.kde.kwrite.desktop, v25.08.1)",
-      "mime": ["text/plain"],
+      "mime": [
+        "text/plain"
+      ],
       "dogrulama": "upstream",
       "kabul": "Türkçe UTF-8 ve Windows satır sonlu dosya"
     },
@@ -56,7 +60,9 @@
       "uygulama": "Okular",
       "desktop": "okularApplication_pdf.desktop",
       "kaynak": "KDE Gear okular (generators/poppler/okularApplication_pdf.desktop, v25.08.1)",
-      "mime": ["application/pdf"],
+      "mime": [
+        "application/pdf"
+      ],
       "dogrulama": "upstream",
       "not": "org.kde.okular.desktop yalnız okular arşiv türünü bildirir; PDF, poppler üretecinin masaüstü dosyasındadır.",
       "kabul": "PDF aç, ara, yazdır"
@@ -67,7 +73,14 @@
       "uygulama": "Gwenview",
       "desktop": "org.kde.gwenview.desktop",
       "kaynak": "KDE Gear gwenview (app/org.kde.gwenview.desktop.cmake, v25.08.1)",
-      "mime": ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/tiff"],
+      "mime": [
+        "image/png",
+        "image/jpeg",
+        "image/gif",
+        "image/webp",
+        "image/bmp",
+        "image/tiff"
+      ],
       "dogrulama": "derleme_zamani",
       "not": "Gwenview MimeType listesi ${IMAGE_MIME_TYPES} ile derlemede Qt görüntü eklentilerinden üretilir; webp/tiff için kimageformats/qtimageformats gerekir.",
       "kabul": "Yaygın biçimler, döndürme"
@@ -78,7 +91,14 @@
       "uygulama": "Ark",
       "desktop": "org.kde.ark.desktop",
       "kaynak": "KDE Gear ark (app/org.kde.ark.desktop.cmake, v25.08.1)",
-      "mime": ["application/zip", "application/x-tar", "application/x-compressed-tar", "application/x-xz-compressed-tar", "application/x-7z-compressed", "application/vnd.rar"],
+      "mime": [
+        "application/zip",
+        "application/x-tar",
+        "application/x-compressed-tar",
+        "application/x-xz-compressed-tar",
+        "application/x-7z-compressed",
+        "application/vnd.rar"
+      ],
       "dogrulama": "derleme_zamani",
       "not": "Ark MimeType listesi (@SUPPORTED_ARK_MIMETYPES@) derlenen eklentilere göre oluşur; 7z/rar için libarchive/7zip/unrar desteği gerekir.",
       "kabul": "ZIP/tar açma ve oluşturma"
@@ -99,7 +119,27 @@
       "uygulama": "VLC",
       "desktop": "vlc.desktop",
       "kaynak": "VideoLAN vlc 3.0.21 (share/vlc.desktop.mimetypes)",
-      "mime": ["video/mp4", "video/x-matroska", "video/webm", "video/x-msvideo", "video/mpeg", "video/quicktime", "video/ogg", "video/x-ms-wmv", "audio/mpeg", "audio/ogg", "audio/x-vorbis+ogg", "audio/flac", "audio/x-flac", "audio/x-wav", "audio/wav", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/x-ms-wma"],
+      "mime": [
+        "video/mp4",
+        "video/x-matroska",
+        "video/webm",
+        "video/x-msvideo",
+        "video/mpeg",
+        "video/quicktime",
+        "video/ogg",
+        "video/x-ms-wmv",
+        "audio/mpeg",
+        "audio/ogg",
+        "audio/x-vorbis+ogg",
+        "audio/flac",
+        "audio/x-flac",
+        "audio/x-wav",
+        "audio/wav",
+        "audio/mp4",
+        "audio/x-m4a",
+        "audio/aac",
+        "audio/x-ms-wma"
+      ],
       "dogrulama": "upstream",
       "not": "Planned (D127), not built yet.",
       "kabul": "Ses/video ve ses çıkışı seçimi"
@@ -130,7 +170,12 @@
       "uygulama": "Firefox",
       "desktop": "firefox.desktop",
       "kaynak": "Mozilla Firefox (BLFS kurulumu masaüstü dosyasını elle oluşturur)",
-      "mime": ["text/html", "application/xhtml+xml", "x-scheme-handler/http", "x-scheme-handler/https"],
+      "mime": [
+        "text/html",
+        "application/xhtml+xml",
+        "x-scheme-handler/http",
+        "x-scheme-handler/https"
+      ],
       "dogrulama": "blfs_adi",
       "not": "Planned (D127), not built yet. Launchers that use preferred://browser resolve through this association. Chrome is a separate, verified install option and is not the default.",
       "kabul": "İnternet/TLS, indirme, varsayılan ilişki"
@@ -141,7 +186,12 @@
       "uygulama": "LibreOffice Writer",
       "desktop": "libreoffice-writer.desktop",
       "kaynak": "LibreOffice; MIME listesi upstream core libreoffice-25-8 sysui/desktop/menus/writer.desktop ile doğrulandı, dosya adı BLFS kurulumunun libreoffice-*.desktop bağlarından",
-      "mime": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/msword", "application/vnd.oasis.opendocument.text", "application/rtf"],
+      "mime": [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/msword",
+        "application/vnd.oasis.opendocument.text",
+        "application/rtf"
+      ],
       "dogrulama": "blfs_adi",
       "not": "Planned (D127), not built yet. LibreOffice handles Word files (D131); no Word compatibility is promised without tests.",
       "kabul": "DOCX örnekleri; birebir Word garantisi yok"
@@ -152,7 +202,12 @@
       "uygulama": "LibreOffice Calc",
       "desktop": "libreoffice-calc.desktop",
       "kaynak": "LibreOffice; MIME listesi upstream calc.desktop (libreoffice-25-8) ile doğrulandı, dosya adı BLFS",
-      "mime": ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "application/vnd.oasis.opendocument.spreadsheet", "text/csv"],
+      "mime": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+        "application/vnd.oasis.opendocument.spreadsheet",
+        "text/csv"
+      ],
       "dogrulama": "blfs_adi",
       "not": "Planned (D127), not built yet.",
       "kabul": "XLSX örnekleri"
@@ -163,21 +218,33 @@
       "uygulama": "LibreOffice Impress",
       "desktop": "libreoffice-impress.desktop",
       "kaynak": "LibreOffice; MIME listesi upstream impress.desktop (libreoffice-25-8) ile doğrulandı, dosya adı BLFS",
-      "mime": ["application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.ms-powerpoint", "application/vnd.oasis.opendocument.presentation"],
+      "mime": [
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.ms-powerpoint",
+        "application/vnd.oasis.opendocument.presentation"
+      ],
       "dogrulama": "blfs_adi",
       "not": "Planned (D127), not built yet.",
       "kabul": "PPTX örnekleri"
+    },
+    {
+      "id": "windows-programs",
+      "ihtiyac": "Windows programları (.exe/.msi)",
+      "uygulama": "alpbahOS exe yardımcısı (Wine Flatpak)",
+      "desktop": "alpbahos-exe.desktop",
+      "kaynak": "profiles/windows-apps/ (WINEXE-01, owner 2026-11-27)",
+      "mime": [
+        "application/x-ms-dos-executable",
+        "application/x-msdownload",
+        "application/x-msi",
+        "application/vnd.microsoft.portable-executable"
+      ],
+      "dogrulama": "upstream",
+      "not": "Bilinen kurulum dosyaları için önce Flathub'daki Linux sürümünü önerir; diğerleri Wine Flatpak ile (ilk kullanımda alp kurar). D130'daki Bottles kararının yerine geçer (owner 2026-11-27).",
+      "kabul": "SteamSetup.exe Steam'i önerir; rastgele bir .exe Wine ile açılır"
     }
   ],
   "dahil_degil": [
-    {
-      "id": "windows-apps",
-      "ihtiyac": "Windows uygulamaları",
-      "uygulama": "Wine",
-      "desktop": "wine.desktop",
-      "mime": ["application/x-ms-dos-executable", "application/x-msdownload"],
-      "neden": "D130: Wine is provided through Bottles (Flatpak), not a system Wine build. No .exe association is written until Bottles is tested (COMPAT-01)."
-    },
     {
       "id": "games",
       "ihtiyac": "Oyun",

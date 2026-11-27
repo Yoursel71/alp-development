@@ -29,7 +29,8 @@ var wanted = [
     "org.kde.dolphin.desktop",
     "firefox.desktop",
     "org.kde.konsole.desktop",
-    "libreoffice-writer.desktop"
+    "libreoffice-writer.desktop",
+    "alpbahos-oyun-modu.desktop" // GAMEMODE-01: Oyun Modu aç/kapat (owner 2026-11-27)
 ];
 var pinned = [];
 for (var i = 0; i < wanted.length; i++) {

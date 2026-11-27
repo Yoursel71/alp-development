@@ -8,6 +8,8 @@
 #    print "ble/term.sh: updating tput cache". Never overwrites the user's own ble files.
 #  - WP-KCM-POTD-01: a desktop on the image wallpaper plugin with no Image key gets the alpbahOS-Brand path written,
 #    so Settings > Wallpaper opens on the right picture instead of an empty "Günün Resmi" page.
+#  - GAMEMODE-01: Oyun Modu pinned once to the taskbar of existing users (new users get it from the layout).
+#  - WINEXE-01: Windows programs installed with Wine appear in the menu (exe-ac --sync), every login.
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/alpbahos
 mkdir -p "$STATE"
 
@@ -42,4 +44,25 @@ desktops().forEach(function (d) {
     if (!d.readConfig("Image", "")) d.writeConfig("Image", "file:///usr/share/wallpapers/alpbahOS-Brand/");
 });' >/dev/null 2>&1 && touch "$STATE/wallpaper-image"
 fi
+# 4) Oyun Modu on the taskbar (once)
+if [ ! -e "$STATE/oyun-modu-pin" ] && [ -e /usr/share/applications/alpbahos-oyun-modu.desktop ]; then
+    for i in $(seq 1 30); do
+        qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break; sleep 2
+    done
+    qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+panels().forEach(function (p) {
+    p.widgets().forEach(function (w) {
+        if (w.type !== "org.kde.plasma.icontasks" && w.type !== "org.kde.plasma.taskmanager") return;
+        w.currentConfigGroup = ["General"];
+        var l = w.readConfig("launchers", "");
+        var list = (typeof l === "string" ? l.split(",") : l).filter(function (x) { return x; });
+        if (list.join(",").indexOf("alpbahos-oyun-modu.desktop") >= 0) return;
+        list.push("applications:alpbahos-oyun-modu.desktop");
+        w.writeConfig("launchers", list.join(","));
+    });
+});' >/dev/null 2>&1 && touch "$STATE/oyun-modu-pin"
+fi
+
+# 5) Wine start-menu entries into the alpbahOS menu
+[ -x /usr/libexec/alpbahos/exe-ac ] && [ -d "$HOME/.var/app/org.winehq.Wine" ] && /usr/libexec/alpbahos/exe-ac --sync &
 wait

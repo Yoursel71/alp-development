@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=System Check
+Name[tr]=Sistem Kontrolü
+Comment=Checks updates, disk, graphics driver, sound, internet and services, and shows how to fix problems
+Comment[tr]=Güncellemeyi, diski, ekran kartı sürücüsünü, sesi, interneti ve servisleri denetler; sorunların çözümünü gösterir
+Exec=/usr/bin/alp doctor --pencere
+Icon=checkmark
+Categories=System;Settings;
+Keywords=doctor;check;health;kontrol;sorun;sağlık;

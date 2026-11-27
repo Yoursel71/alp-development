@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""alpbahOS Oyun Modu (GAMEMODE-01, owner 2026-11-27: on/off by hand). Run once: on; run again: off.
+
+While on: Feral GameMode is active (CPU governor "performance", held by a `gamemoderun sleep` child), Plasma's
+"Rahatsız Etmeyin" is set, a logind idle/sleep inhibitor is held, the file indexer (baloo) pauses and the alpbahOS
+video wallpaper stops. Turning it off (or the process ending) undoes all of it; no PyGObject in the image, so nothing
+here keeps a D-Bus connection. Games started with `gamemoderun` (Steam: launch option
+`gamemoderun %command%`) also turn GameMode on by themselves.
+"""
+import os
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+PIDFILE = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "alpbahos-oyun-modu.pid"
+ICON = "input-gaming"
+
+
+def notify(title, body):
+    subprocess.run(["notify-send", "-a", "Oyun Modu", "-i", ICON, title, body], check=False)
+
+
+def running_pid():
+    try:
+        pid = int(PIDFILE.read_text())
+        os.kill(pid, 0)
+        if b"oyun-modu" in Path(f"/proc/{pid}/cmdline").read_bytes():
+            return pid
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def video_wallpaper(paused):
+    js = ('desktops().forEach(function (d) { if (d.wallpaperPlugin !== "org.alpbahos.video") return;'
+          ' d.currentConfigGroup = ["Wallpaper", "org.alpbahos.video", "General"];'
+          f' d.writeConfig("Paused", {"true" if paused else "false"}); }});')
+    subprocess.run(["qdbus", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", js],
+                   capture_output=True, check=False)
+
+
+def dnd(on):
+    """Plasma's own "Rahatsız Etmeyin": plasmanotifyrc [DoNotDisturb] Until, which Plasma watches live."""
+    if on:
+        subprocess.run(["kwriteconfig6", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until",
+                        "2099-12-31T23:59:00"], check=False)
+    else:
+        subprocess.run(["kwriteconfig6", "--file", "plasmanotifyrc", "--group", "DoNotDisturb", "--key", "Until",
+                        "--delete"], check=False)
+
+
+def daemon():
+    children = []
+    for cmd in (["gamemoderun", "sleep", "infinity"],  # GameMode stays on while this child lives
+                ["systemd-inhibit", "--what=idle:sleep", "--who=alpbahOS Oyun Modu", "--why=Oyun modu açık",
+                 "sleep", "infinity"]):
+        try:
+            children.append(subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                             stderr=subprocess.DEVNULL))
+        except OSError:
+            pass
+    baloo = subprocess.run(["balooctl6", "suspend"], capture_output=True, check=False).returncode == 0
+    video_wallpaper(True)
+    dnd(True)
+
+    def stop(*_):
+        raise SystemExit
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, stop)
+    try:
+        while all(c.poll() is None for c in children):
+            signal.pause()
+    except SystemExit:
+        pass
+    finally:
+        for c in children:
+            c.terminate()
+        for c in children:
+            try:
+                c.wait(5)
+            except subprocess.TimeoutExpired:
+                c.kill()
+        dnd(False)
+        video_wallpaper(False)
+        if baloo:
+            subprocess.run(["balooctl6", "resume"], capture_output=True, check=False)
+        PIDFILE.unlink(missing_ok=True)
+        notify("Oyun modu kapandı", "Bildirimler, ekran kilidi ve arka plan işleri normale döndü.")
+
+
+def main(argv):
+    if argv[:1] == ["--daemon"]:
+        PIDFILE.write_text(str(os.getpid()))
+        daemon()
+        return 0
+    pid = running_pid()
+    want = argv[0] if argv[:1] in (["ac"], ["kapat"], ["durum"]) else ("kapat" if pid else "ac")
+    if want == "durum":
+        print("açık" if pid else "kapalı")
+        return 0
+    if want == "kapat":
+        if pid:
+            os.kill(pid, signal.SIGTERM)
+        return 0
+    if pid:
+        return 0
+    subprocess.Popen([sys.executable, "-I", os.path.abspath(__file__), "--daemon"], start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # the notification goes out before notifications are silenced
+    notify("Oyun modu açık", "İşlemci tam performansta; bildirimler susturuldu, ekran kilitlenmez, arka plan "
+           "işleri ve video duvar kâğıdı durdu.\nKapatmak için tekrar tıklayın ya da Meta+Alt+G.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

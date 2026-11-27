@@ -97,3 +97,25 @@ def test_flathub_search_list_needs_a_word_start():
     assert alp._flathub_word_match("htop", "org.dupot.beatmatchtopass", "Beat And Match To Pass") is False
     assert alp._flathub_word_match("steam", "com.valvesoftware.Steam", "Steam") is True
     assert alp._flathub_word_match("rom", "com.steamgriddb.steam-rom-manager", "Steam ROM Manager") is True
+
+
+def test_doctor_reports_problems_with_fixes_and_exit_code(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(alp, "_doctor_checks", lambda p: [
+        ("ok", "Ses", "çıkış: X", None),
+        ("hata", "NVIDIA sürücüsü", "yüklü değil", "sudo alp install nvidia")])
+    monkeypatch.setattr(alp, "_use_color", lambda: False)
+    assert alp.cmd_doctor(None) == 1
+    out = capsys.readouterr().out
+    assert "✗ NVIDIA sürücüsü" in out and "→ sudo alp install nvidia" in out and "1 sorun" in out
+    assert alp._expand_alias(["kontrol"]) == ["doctor"]
+
+
+def test_steam_extras_are_offered_after_install(monkeypatch, capsys):
+    seen = []
+    monkeypatch.setattr(alp.subprocess, "run", lambda cmd, **k: seen.append(cmd) or argparse.Namespace(
+        returncode=1 if cmd[:2] == ["flatpak", "info"] else 0, stdout="", stderr=""))
+    monkeypatch.setattr(alp, "_nvidia_gl_ref", lambda: None)
+    monkeypatch.setattr(alp, "_confirm", lambda q, y: True)
+    alp._after_flathub_install("com.valvesoftware.Steam", "Steam", argparse.Namespace(yes=True))
+    assert any("com.valvesoftware.Steam.CompatibilityTool.Proton-GE" in c for c in seen)
+    assert "gamemoderun %command%" in capsys.readouterr().out

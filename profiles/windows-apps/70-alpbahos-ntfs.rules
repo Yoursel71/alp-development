@@ -1,0 +1,6 @@
+# alpbahOS (NTFS-HIBER-01): hibernated or not cleanly closed Windows partitions open read-only (see ntfs-durum).
+# 70-: after 60-persistent-storage (sets ID_FS_TYPE), before 80-udisks2 (reads UDISKS_*).
+SUBSYSTEM=="block", ACTION=="add|change", ENV{ID_FS_TYPE}=="ntfs", IMPORT{program}="/usr/libexec/alpbahos/ntfs-durum $devnode"
+# Windows recovery and reserved partitions are not shown in Dolphin (nothing for the user there)
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_TYPE}=="de94bba4-06d1-4d40-a16a-bfd50179d6ac", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_TYPE}=="e3c9e316-0b5c-4db8-817d-f92df00215ae", ENV{UDISKS_IGNORE}="1"

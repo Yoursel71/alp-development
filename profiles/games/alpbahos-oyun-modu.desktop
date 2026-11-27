@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Game Mode
+Name[tr]=Oyun Modu
+Comment=Turn game mode on or off: full CPU performance, silenced notifications, no background work
+Comment[tr]=Oyun modunu aç/kapat: tam işlemci performansı, susturulmuş bildirimler, arka plan işleri durur
+Exec=/usr/bin/oyun-modu
+Icon=input-gaming
+Categories=Game;
+Keywords=game;gamemode;oyun;performans;
+X-KDE-Shortcuts=Meta+Alt+G

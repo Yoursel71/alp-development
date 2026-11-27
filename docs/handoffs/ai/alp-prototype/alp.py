@@ -3757,7 +3757,53 @@ def _install_from_flathub(args: argparse.Namespace, paths: Paths,
         db["packages"][app] = record
         save_db(paths, db)
         print(f"Kuruldu: {name} ({app}), Flathub. Kaldırmak için: alp remove {app}")
+    _after_flathub_install(app, name, args)
     return 0
+
+
+# GAMES-EXTRAS-01 (owner 2026-11-27): Steam comes with Proton-GE (more Windows games run) when the user says yes, and
+# on an NVIDIA PC with the Flatpak GL extension matching the driver (else games fall back to software rendering).
+# GameMode needs nothing extra: the Steam Flatpak has gamemoderun and reaches the system gamemoded via the portal.
+_APP_EXTRAS = {
+    "com.valvesoftware.Steam": [("com.valvesoftware.Steam.CompatibilityTool.Proton-GE", "Proton-GE")],
+}
+
+
+def _nvidia_gl_ref() -> str | None:
+    try:
+        text = Path("/proc/driver/nvidia/version").read_text()
+    except OSError:
+        return None
+    m = re.search(r"Kernel Module\s+(?:for x86_64\s+)?([0-9][0-9.]*)", text)
+    return f"org.freedesktop.Platform.GL.nvidia-{m.group(1).replace('.', '-')}" if m else None
+
+
+def _after_flathub_install(app: str, name: str, args: argparse.Namespace) -> None:
+    extras = [(ref, label) for ref, label in _APP_EXTRAS.get(app, [])
+              if subprocess.run(["flatpak", "info", ref], capture_output=True).returncode != 0]
+    if extras and _confirm(f"{name} için oyun araçları da kurulsun mu ({', '.join(l for _, l in extras)})?",
+                           getattr(args, "yes", False)):
+        for ref, label in extras:
+            SPINNER.stop()
+            sys.stdout.flush()
+            if subprocess.run(["flatpak", "install", "-y", "--noninteractive", "--system", FLATHUB_REMOTE, ref],
+                              check=False).returncode == 0:
+                print(f"Kuruldu: {label}. Steam'de oyunun Özellikler > Uyumluluk menüsünden seçebilirsiniz.")
+            else:
+                print(f"{label} kurulamadı; sonra tekrar denemek için: flatpak install flathub {ref}")
+    if app == "com.valvesoftware.Steam":
+        gl = _nvidia_gl_ref()
+        if gl and subprocess.run(["flatpak", "info", gl], capture_output=True).returncode != 0:
+            sys.stdout.flush()
+            if subprocess.run(["flatpak", "install", "-y", "--noninteractive", "--system", FLATHUB_REMOTE, gl],
+                              capture_output=True, check=False).returncode == 0:
+                print(f"NVIDIA için Flatpak GL eklentisi kuruldu ({gl}).")
+            else:
+                print(f"UYARI: Flathub'da bu NVIDIA sürücüsü için GL eklentisi ({gl}) henüz yok. Steam açılır ama "
+                      "oyunlar ekran kartı yerine işlemciyle çizilir (çok yavaş). Eklenti çıkınca: "
+                      f"flatpak install flathub {gl}")
+        print("İpucu: bir oyunda daha yüksek performans için Steam'de oyunun Özellikler > Başlatma seçeneklerine "
+              "'gamemoderun %command%' yazın ya da menüden Oyun Modu'nu açın.")
 
 
 # --------------------------------------------------------------------------
@@ -5030,7 +5076,8 @@ def main_help() -> str:
         ]),
         ("Bakım", [
             ("update", "Paket kataloğunu yenile"),
-            ("check", "Kurulu sistemdeki sorunları denetle"),
+            ("doctor", "Sistemi denetle: sürücü, ses, internet, disk, güncelleme"),
+            ("check", "alp kayıtlarıyla dosyaları karşılaştır"),
             ("recover", "Yarım kalan işlemi geri al"),
             ("protect <paket>", "Paketi kaldırılmaya karşı koru"),
             ("unprotect <paket>", "Korumayı kaldır"),
@@ -5043,7 +5090,7 @@ def main_help() -> str:
         ]),
         ("Türkçe de yazabilirsiniz", [
             ("kur, ara, kaldır, güncelle", "install, search, remove, upgrade ile aynı"),
-            ("bilgi, liste, temizle", "info, list, autoremove ile aynı"),
+            ("bilgi, liste, temizle, kontrol", "info, list, autoremove, doctor ile aynı"),
         ]),
     ]
     width = max(len(c) for _, items in sections for c, _ in items)
@@ -5162,7 +5209,7 @@ def _translate_argparse_error(message: str) -> str:
 
 COMMANDS = [
     "search", "info", "list", "install", "remove", "upgrade", "autoremove",
-    "update", "check", "recover", "protect", "unprotect", "adopt-base", "help",
+    "update", "check", "recover", "protect", "unprotect", "adopt-base", "help", "doctor",
 ]
 
 
@@ -5250,6 +5297,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     command("autoremove", "Bağımlılık olarak gelip artık hiçbir paketin ihtiyaç duymadığı paketleri kaldırır.",
             confirm=True)
+    sp = command("doctor", "Sistemi denetler: güncelleme, disk, ekran kartı sürücüsü, ses, internet, servisler. "
+                 "Her sorunun yanında düzelten komutu gösterir. Hiçbir şeyi değiştirmez.",
+                 epilog="Örnek:\n  alp doctor\n  alp kontrol")
+    sp.add_argument("--pencere", action="store_true", help=argparse.SUPPRESS)
     command("check", "Kurulu sistemi denetler: bozuk bağımlılıklar, çakışmalar, güncellemeler, sahipsiz paketler.")
     command("list", "Kurulu paketleri listeler.")
     command("recover", "Kesintiye uğrayan (kill -9, elektrik kesintisi) yarım işlemi günlükten geri alır.")
@@ -5294,6 +5345,157 @@ def resolve_index_path(index_arg: str | None, paths: "Paths") -> Path:
     raise AlpError("Bu komut için --index PATH gereklidir (varsayılan katalog yok: %s)." % candidate)
 
 
+# ALP-DOCTOR-01 (owner 2026-11-27): `alp doctor` / menu "Sistem Kontrolü". Read-only checks of the things people
+# report as "çalışmıyor"; each problem comes with the command that fixes it. Needs no root.
+def _doctor_checks(paths: Paths) -> list[tuple[str, str, str, str | None]]:
+    """(state, title, detail, fix) rows; state is "ok", "uyari" or "hata"."""
+    rows: list[tuple[str, str, str, str | None]] = []
+
+    def run(cmd, timeout=20):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        except (OSError, subprocess.SubprocessError):
+            return None
+
+    # 1. system update
+    r = run(["alpbahos-update", "--check"], 60) if shutil.which("alpbahos-update") else None
+    if r is None:
+        rows.append(("uyari", "Sistem güncellemesi", "denetlenemedi (araç yok ya da yanıt vermedi)", None))
+    elif r.returncode != 0:
+        rows.append(("uyari", "Sistem güncellemesi", "denetlenemedi: " + _first_line(r.stderr or r.stdout or "?")
+                     + " (internet?)", None))
+    elif r.stdout.startswith("Sistem güncel"):
+        rows.append(("ok", "Sistem güncellemesi", r.stdout.strip().splitlines()[0], None))
+    else:
+        rows.append(("hata", "Sistem güncellemesi", "yeni güncelleme var: " + r.stdout.splitlines()[0],
+                     "sudo alp upgrade  (ya da menüden alpbahOS Güncelleme)"))
+    if Path("/var/lib/alpbahos-updates/pending.json").exists():
+        rows.append(("hata", "Yarım kalan sistem güncellemesi", "bir güncelleme yarıda kesilmiş",
+                     "sudo alpbahos-update --recover"))
+    try:
+        if pending_journals(paths):
+            rows.append(("hata", "Yarım kalan alp işlemi", "bir kurulum/kaldırma yarıda kesilmiş", "sudo alp recover"))
+    except Exception:  # noqa: BLE001 - a check must never break the report
+        pass
+
+    # 2. disk
+    for mount in ("/", str(Path.home())):
+        try:
+            st = os.statvfs(mount)
+        except OSError:
+            continue
+        free = st.f_bavail * st.f_frsize
+        used = 1 - st.f_bavail / max(st.f_blocks, 1)
+        label = f"Disk ({mount})"
+        if mount != "/" and os.stat(mount).st_dev == os.stat("/").st_dev:
+            continue
+        state = "hata" if free < 5 * 1024**3 else "uyari" if used > 0.9 else "ok"
+        rows.append((state, label, f"{_tr_size(free)} boş (%{used * 100:.0f} dolu)",
+                     None if state == "ok" else "Dolphin'de büyük dosyaları silin; Flatpak artıkları için: "
+                                                "flatpak uninstall --unused"))
+
+    # 3. graphics
+    lspci = run(["lspci"])
+    has_nvidia = bool(lspci and re.search(r"(VGA|3D).*NVIDIA", lspci.stdout))
+    if has_nvidia:
+        gl = _nvidia_gl_ref()
+        if not Path("/proc/driver/nvidia/version").exists():
+            rows.append(("hata", "NVIDIA sürücüsü", "ekran kartı var ama sürücü yüklü değil (oyunlar çok yavaş olur)",
+                         "sudo alp install nvidia"))
+        else:
+            rows.append(("ok", "NVIDIA sürücüsü", gl.rsplit("-", 3)[0].replace("org.freedesktop.Platform.GL.", "")
+                         + " " + ".".join(gl.split("-")[-3:]) if gl else "yüklü", None))
+            if gl and run(["flatpak", "info", "com.valvesoftware.Steam"]) is not None \
+                    and run(["flatpak", "info", "com.valvesoftware.Steam"]).returncode == 0 \
+                    and run(["flatpak", "info", gl]).returncode != 0:
+                rows.append(("hata", "Steam için NVIDIA eklentisi", f"{gl} kurulu değil: oyunlar işlemciyle çizilir",
+                             f"flatpak install flathub {gl}"))
+
+    # 4. sound
+    if shutil.which("wpctl"):
+        r = run(["wpctl", "status"])
+        sinks = re.search(r"Sinks:\n(.*?)\n\s*│?\s*├─ Sources", r.stdout, re.S) if r else None
+        default = re.search(r"\*\s+\d+\.\s+([^\[]+)", sinks.group(1)) if sinks else None
+        if r is None or r.returncode != 0:
+            rows.append(("hata", "Ses", "ses sunucusu (PipeWire) çalışmıyor",
+                         "systemctl --user restart pipewire wireplumber pipewire-pulse"))
+        elif default:
+            rows.append(("ok", "Ses", "çıkış: " + default.group(1).strip(), None))
+        else:
+            rows.append(("uyari", "Ses", "varsayılan ses çıkışı yok (hoparlör/kulaklık görünmüyor)",
+                         "Ayarlar > Ses'ten çıkışı seçin; olmazsa: systemctl --user restart wireplumber"))
+
+    # 5. network and time
+    r = run(["nmcli", "-t", "-f", "STATE", "general"])
+    state = r.stdout.strip() if r and r.returncode == 0 else ""
+    if state.startswith("connected") or state.startswith("bağlı"):
+        net = run(["curl", "-sS", "-o", "/dev/null", "-m", "8", "-w", "%{http_code}", "https://github.com"])
+        if net and net.returncode == 0:
+            rows.append(("ok", "İnternet", "bağlı", None))
+        else:
+            rows.append(("hata", "İnternet", "ağa bağlı ama internete çıkılamıyor (DNS ya da modem?)",
+                         "Modemi yeniden başlatın; Ayarlar > Wi-Fi ve Ağ'dan bağlantıyı kapatıp açın"))
+    else:
+        rows.append(("hata", "İnternet", "bağlı değil (" + (state or "NetworkManager yanıt vermiyor") + ")",
+                     "Paneldeki ağ simgesinden Wi-Fi seçin ya da kabloyu kontrol edin"))
+    r = run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"])
+    if r and r.stdout.strip() == "no":
+        rows.append(("uyari", "Saat", "saat internetten eşitlenmemiş (yanlış saat HTTPS hatalarına yol açar)",
+                     "sudo timedatectl set-ntp true"))
+
+    # 6. failed services
+    failed = []
+    for scope in ([], ["--user"]):
+        r = run(["systemctl", *scope, "--failed", "--no-legend", "--plain"])
+        for line in (r.stdout.splitlines() if r else []):
+            unit = line.split()[0] if line.split() else ""
+            if unit and not unit.startswith("app-"):  # app-*: closed desktop apps, not services
+                failed.append(unit + (" (kullanıcı)" if scope else ""))
+    if failed:
+        rows.append(("uyari", "Başarısız servisler", ", ".join(failed[:6]) + (" ..." if len(failed) > 6 else ""),
+                     "Ayrıntı için: journalctl -b -u <servis>"))
+    else:
+        rows.append(("ok", "Servisler", "başarısız servis yok", None))
+
+    # 7. Flatpak X access (R54-USER-DEFAULTS-01)
+    if os.environ.get("DISPLAY") and shutil.which("xhost"):
+        r = run(["xhost"])
+        me = pwd.getpwuid(os.getuid()).pw_name
+        if r and r.returncode == 0 and f"localuser:{me}" not in r.stdout:
+            rows.append(("uyari", "Flatpak uygulamaları (X)", "Steam gibi uygulamalar 'X'i açın' hatası verebilir",
+                         f"xhost +si:localuser:{me}  (kalıcı çözüm: sudo alp upgrade, sonra oturumu yenileyin)"))
+    return rows
+
+
+def cmd_doctor(paths: Paths, window: bool = False) -> int:
+    SPINNER.start("Sistem kontrol ediliyor")
+    rows = _doctor_checks(paths)
+    SPINNER.stop()
+    mark = {"ok": "✓", "uyari": "!", "hata": "✗"}
+    color = _use_color() and not window
+    paint = {"ok": "\033[32m", "uyari": "\033[33m", "hata": "\033[31m"}
+    lines = []
+    width = max(len(t) for _, t, _, _ in rows)
+    for state, title, detail, fix in rows:
+        m = f"{paint[state]}{mark[state]}\033[0m" if color else mark[state]
+        lines.append(f"{m} {title.ljust(width)}  {detail}")
+        if fix:
+            lines.append(f"  {'':<{width}}  → {fix}")
+    problems = sum(1 for r in rows if r[0] == "hata")
+    warnings = sum(1 for r in rows if r[0] == "uyari")
+    summary = ("Her şey yolunda." if not problems and not warnings
+               else f"{problems} sorun, {warnings} uyarı. Okların yanındaki komutlar düzeltir.")
+    text = "\n".join(lines) + "\n\n" + summary + "\n"
+    if window and shutil.which("kdialog"):
+        tmp = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "alpbahos-sistem-kontrolu.txt"
+        tmp.write_text("alpbahOS Sistem Kontrolü\n\n" + text, encoding="utf-8")
+        subprocess.run(["kdialog", "--title", "Sistem Kontrolü", "--textbox", str(tmp), "820", "520"], check=False)
+        tmp.unlink(missing_ok=True)
+    else:
+        print(text, end="")
+    return 1 if problems else 0
+
+
 # ALP-TR-ALIAS-01: Turkish command words, and the apt words people type out of habit, mean the alp command.
 _COMMAND_ALIASES = {
     "kur": "install", "yükle": "install", "yukle": "install", "ara": "search", "bul": "search",
@@ -5302,6 +5504,7 @@ _COMMAND_ALIASES = {
     "full-upgrade": "upgrade", "dist-upgrade": "upgrade",
     "bilgi": "info", "show": "info", "göster": "info", "goster": "info", "liste": "list", "listele": "list",
     "yardım": "help", "yardim": "help", "denetle": "check", "temizle": "autoremove",
+    "doktor": "doctor", "kontrol": "doctor",
 }
 
 
@@ -5340,6 +5543,8 @@ def main(argv: list[str] | None = None) -> int:
         if getattr(args, "kutu", False) and args.command in ("install", "remove"):
             # The Debian box needs no alp catalogue (and runs as a user, see _as_box_user)
             return _install_from_kutu(args) if args.command == "install" else _remove_from_kutu(args)
+        if args.command == "doctor":
+            return cmd_doctor(paths, window=getattr(args, "pencere", False))
         if args.command == "adopt-base":
             return cmd_adopt_base(args, paths)
         if args.command == "recover":

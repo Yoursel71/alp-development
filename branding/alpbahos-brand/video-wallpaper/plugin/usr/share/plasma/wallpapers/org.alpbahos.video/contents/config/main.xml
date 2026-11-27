@@ -8,6 +8,10 @@
       <label>Video file (file:// URL)</label>
       <default>file:///usr/share/alpbahos/animated-wallpapers/gol.mp4</default>
     </entry>
+    <entry name="Paused" type="Bool">
+      <label>Paused by alpbahOS Oyun Modu</label>
+      <default>false</default>
+    </entry>
     <entry name="FillMode" type="Int">
       <label>Fill mode (Qt VideoOutput.FillMode: 0 stretch, 1 fit, 2 crop)</label>
       <default>2</default>

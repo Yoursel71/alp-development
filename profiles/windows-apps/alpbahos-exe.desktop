@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Program Loader
+Name[tr]=Windows programı aç
+Comment=Opens Windows programs: offers the Linux version of known apps, else runs it with Wine
+Comment[tr]=Windows programlarını açar: bilinen uygulamaların Linux sürümünü önerir, diğerlerini Wine ile çalıştırır
+Exec=/usr/libexec/alpbahos/exe-ac %f
+Icon=wine
+NoDisplay=true
+Terminal=false
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-ms-installer;application/vnd.microsoft.portable-executable;application/x-dosexec;application/x-msdos-program;application/x-ms-ne-executable;

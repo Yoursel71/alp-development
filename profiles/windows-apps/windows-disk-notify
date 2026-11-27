@@ -1,0 +1,19 @@
+#!/bin/sh
+# alpbahOS (NTFS-HIBER-01): tells the user once per mount why a Windows partition opened read-only.
+seen=""
+while sleep 4; do
+  now=$(findmnt -rn -t ntfs3,ntfs,fuseblk -o SOURCE,OPTIONS 2>/dev/null | awk '$2 ~ /(^|,)ro(,|$)/ {print $1}')
+  for dev in $now; do
+    case " $seen " in *" $dev "*) continue ;; esac
+    why=$(udevadm info --query=property --property=ALPBAHOS_NTFS --value "$dev" 2>/dev/null)
+    case $why in
+      hibernated) text="Windows kapatılmamış, hazırda bekliyor (Hızlı Başlatma). Diske yazmak Windows'taki dosyaları bozabileceği için yalnız okunabilir açıldı.
+
+Yazmak için: Windows'u açıp Başlat > Güç > Yeniden başlat ile kapatın ya da Denetim Masası > Güç Seçenekleri'nden 'Hızlı başlatmayı aç' seçeneğini kapatın." ;;
+      unclean) text="Bu Windows diski düzgün kapatılmamış. Dosyalar korunsun diye yalnız okunabilir açıldı. Windows'ta diski denetleyip (chkdsk) düzgün kapatınca yazılabilir olur." ;;
+      *) continue ;;
+    esac
+    notify-send -a alpbahOS -i drive-harddisk "Windows diski yalnız okunabilir" "$text"
+  done
+  seen=$now
+done

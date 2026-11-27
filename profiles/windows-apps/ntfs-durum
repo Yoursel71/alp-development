@@ -1,0 +1,14 @@
+#!/bin/sh
+# alpbahOS (NTFS-HIBER-01): udev IMPORT helper for NTFS partitions. ntfs3 mounts a Windows partition read-write even
+# when Windows is hibernated (Fast Startup, "Hızlı Başlatma"); writing to it then can lose data when Windows resumes.
+# ntfs-3g.probe tells: 14 = hibernated, 15 = not cleanly unmounted. Such a partition gets udisks' "ro" default, so
+# Dolphin opens it read-only, and ALPBAHOS_NTFS tells the session notifier why.
+dev=$1
+[ -b "$dev" ] || exit 0
+command -v ntfs-3g.probe >/dev/null 2>&1 || exit 0
+ntfs-3g.probe --readwrite "$dev" >/dev/null 2>&1
+case $? in
+  14) echo "ALPBAHOS_NTFS=hibernated"; echo "UDISKS_MOUNT_OPTIONS_DEFAULTS=ro" ;;
+  15) echo "ALPBAHOS_NTFS=unclean"; echo "UDISKS_MOUNT_OPTIONS_DEFAULTS=ro" ;;
+esac
+exit 0

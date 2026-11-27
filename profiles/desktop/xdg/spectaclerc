@@ -1,0 +1,5 @@
+# alpbahOS (SHOT-CLIP-01, owner 2026-11-27): like Windows Win+Shift+S, a screenshot goes to the clipboard (paste it
+# anywhere) and is also saved to Resimler/Ekran Görüntüleri. System default; the user's own Spectacle settings win.
+[General]
+clipboardGroup=PostScreenshotCopyImage
+autoSaveImage=true

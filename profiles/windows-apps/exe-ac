@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""alpbahOS (WINEXE-01): what happens when a Windows .exe/.msi is opened.
+
+A known installer (SteamSetup.exe, DiscordSetup.exe ...) first offers the Linux version from Flathub, which works much
+better than the Windows one under Wine. Everything else runs with the Wine Flatpak (org.winehq.Wine); on first use alp
+installs it. Programs a Windows installer puts into Wine's start menu are copied into the alpbahOS menu
+("Windows programları"), so they can be found again (`exe-ac --sync`, also run at login by user-defaults).
+"""
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+WINE = "org.winehq.Wine"
+HOME = Path.home()
+SANDBOX_DATA = HOME / ".var/app" / WINE / "data"
+MENU_DIR = HOME / ".local/share/applications/alpbahos-wine"
+# Folders the Wine Flatpak can always see (its manifest: xdg-download, xdg-desktop, xdg-documents ...)
+XDG_KEYS = ("DOWNLOAD", "DESKTOP", "DOCUMENTS", "PICTURES", "MUSIC", "VIDEOS")
+
+# file name pattern -> (Flathub id, shown name). Checked against the lower-case file name.
+KNOWN = [
+    (r"steam.*setup|steaminstall", "com.valvesoftware.Steam", "Steam"),
+    (r"discord", "com.discordapp.Discord", "Discord"),
+    (r"spotify", "com.spotify.Client", "Spotify"),
+    (r"chrome", "com.google.Chrome", "Google Chrome"),
+    (r"opera ?gx|operagx", "com.opera.Opera", "Opera (GX'in Linux sürümü yok; normal Opera)"),
+    (r"opera", "com.opera.Opera", "Opera"),
+    (r"brave", "com.brave.Browser", "Brave"),
+    (r"firefox", "org.mozilla.firefox", "Firefox"),
+    (r"obs-?studio|obs.*install", "com.obsproject.Studio", "OBS Studio"),
+    (r"vlc", "org.videolan.VLC", "VLC"),
+    (r"telegram|tsetup", "org.telegram.desktop", "Telegram"),
+    (r"whatsapp", "com.rtosta.zapzap", "WhatsApp (ZapZap)"),
+    (r"^zoom", "us.zoom.Zoom", "Zoom"),
+    (r"epicinstaller|epicgameslauncher|gog.?galaxy", "com.heroicgameslauncher.hgl", "Heroic (Epic ve GOG oyunları)"),
+    (r"^battle\.?net|^ubisoft|^uplay|^ea ?app|^origin.*setup", "net.lutris.Lutris", "Lutris (Battle.net, Ubisoft, EA)"),
+    (r"^minecraft|^tlauncher", "org.prismlauncher.PrismLauncher", "Prism Launcher (Minecraft)"),
+    (r"roblox", "org.vinegarhq.Sober", "Sober (Roblox)"),
+    (r"^vscode|^vsc?usersetup|^vscodesetup", "com.visualstudio.code", "Visual Studio Code"),
+    (r"anydesk", "com.anydesk.Anydesk", "AnyDesk"),
+    (r"qbittorrent", "org.qbittorrent.qBittorrent", "qBittorrent"),
+    (r"gimp", "org.gimp.GIMP", "GIMP"),
+    (r"audacity", "org.audacityteam.Audacity", "Audacity"),
+    (r"blender", "org.blender.Blender", "Blender"),
+    (r"krita", "org.kde.krita", "Krita"),
+    (r"libreoffice|openoffice", None, "LibreOffice (zaten kurulu)"),
+    (r"7z\d|7-?zip|winrar|wrar", None, "Ark (zaten kurulu, zip/rar/7z açar)"),
+    (r"notepad\+\+|npp\.", None, "Kate/KWrite (zaten kurulu)"),
+    (r"python-3", None, "Python (zaten kurulu, terminalde: python3)"),
+]
+
+
+def say(kind, text, title="Windows programı"):
+    subprocess.run(["kdialog", "--title", title, f"--{kind}", text], check=False)
+
+
+def ask(text, yes, no, cancel=None, title="Windows programı"):
+    cmd = ["kdialog", "--title", title, "--yes-label", yes, "--no-label", no]
+    if cancel:
+        cmd += ["--cancel-label", cancel, "--yesnocancel", text]
+    else:
+        cmd += ["--yesno", text]
+    return {0: "yes", 1: "no"}.get(subprocess.run(cmd, check=False).returncode, "cancel")
+
+
+def installed(app):
+    return subprocess.run(["flatpak", "info", app], capture_output=True).returncode == 0
+
+
+def busy(text):
+    """A kdialog progress window without a percentage; returns a function that closes it."""
+    r = subprocess.run(["kdialog", "--title", "alpbahOS", "--progressbar", text, "0"], capture_output=True, text=True)
+    ref = r.stdout.split()
+    def close():
+        if len(ref) == 2:
+            subprocess.run(["qdbus", ref[0], ref[1], "close"], capture_output=True)
+    return close
+
+
+def alp_install(app, name):
+    close = busy(f"{name} kuruluyor...\nİnternet hızına göre birkaç dakika sürebilir.")
+    try:
+        r = subprocess.run(["pkexec", "/bin/sh", "-c",
+                            "flatpak update --appstream --noninteractive >/dev/null 2>&1; "
+                            f"exec /usr/bin/alp install --yes {shlex.quote(app)}"],
+                           capture_output=True, text=True, env={**os.environ, "ALP_NO_SPINNER": "1"})
+    finally:
+        close()
+    if r.returncode != 0 or not installed(app):
+        why = (r.stderr or r.stdout or "").strip().splitlines()[-3:]
+        if r.returncode in (126, 127):
+            why = ["Yönetici parolası girilmedi."]
+        say("error", f"{name} kurulamadı.\n\n" + "\n".join(why) + "\n\nİnternet bağlantısını kontrol edip tekrar deneyin.")
+        return False
+    return True
+
+
+def known_match(path):
+    low = path.name.lower()
+    for pattern, app, name in KNOWN:
+        if re.search(pattern, low):
+            return app, name
+    return None
+
+
+def visible_to_wine(path):
+    dirs = []
+    try:
+        text = (HOME / ".config/user-dirs.dirs").read_text()
+    except OSError:
+        text = ""
+    for key in XDG_KEYS:  # same file the Flatpak's xdg-* permissions read (xdg-user-dir is not in the image)
+        m = re.search(rf'^XDG_{key}_DIR="([^"]*)"', text, re.M)
+        if m:
+            d = Path(m.group(1).replace("$HOME", str(HOME)))
+            if d != HOME:
+                dirs.append(d.resolve())
+    p = path.resolve()
+    return any(p.is_relative_to(d) for d in dirs)
+
+
+def run_with_wine(path):
+    if not installed(WINE):
+        if ask("Bu bir Windows programı. alpbahOS Windows programlarını <b>Wine</b> ile çalıştırır.<br><br>"
+               "Wine bir kez kurulur (yaklaşık 400 MB, internet gerekir). Kurulsun mu?",
+               "Wine'ı kur", "Vazgeç") != "yes":
+            return 1
+        if not alp_install(WINE, "Wine"):
+            return 1
+    if not visible_to_wine(path):
+        # The program may need the files next to it (DLLs, data): give Wine its folder, read-write, for this user
+        subprocess.run(["flatpak", "override", "--user", f"--filesystem={path.resolve().parent}", WINE], check=False)
+    subprocess.run(["notify-send", "-a", "alpbahOS", "-i", "wine", f"{path.name} açılıyor",
+                    "Wine ile çalışıyor. İlk açılış bir dakika sürebilir.\n"
+                    "Oyunlar için Steam (Proton) çoğu zaman daha iyi çalışır."], check=False)
+    cmd = ["flatpak", "run", "--command=wine", WINE]
+    cmd += ["msiexec", "/i", str(path)] if path.suffix.lower() == ".msi" else ["start", "/wait", "/unix", str(path)]
+    started = time.monotonic()
+    rc = subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+    added = sync_menu()
+    if added:
+        subprocess.run(["notify-send", "-a", "alpbahOS", "-i", "wine", "Menüye eklendi",
+                        "Windows programları: " + ", ".join(added)], check=False)
+    elif rc != 0 and time.monotonic() - started < 20:
+        say("sorry", f"{path.name} Wine ile açılamadı (çıkış kodu {rc}).\n\n"
+            "Bazı Windows programları Linux'ta çalışmaz. Oyunsa Steam'e ekleyip Proton ile deneyin; "
+            "programsa alp search ile Linux sürümünü arayın.")
+    return 0
+
+
+def _host_exec(sandbox_exec):
+    """winemenubuilder writes `env WINEPREFIX="/var/data/wine" wine C:\\\\...\\\\X.lnk`: run the same through flatpak."""
+    try:
+        parts = shlex.split(sandbox_exec)
+    except ValueError:
+        return None
+    if "wine" not in parts:
+        return None
+    args = parts[parts.index("wine") + 1:]
+    return " ".join(shlex.quote(a) for a in ["flatpak", "run", "--command=wine", WINE, *args])
+
+
+def sync_menu():
+    """Copy Wine's own start-menu entries into the host menu; drop the ones whose source is gone. Returns new names."""
+    src_root = SANDBOX_DATA / "applications" / "wine"
+    wanted = {}
+    if src_root.is_dir():
+        for src in src_root.rglob("*.desktop"):
+            fields = {}
+            for line in src.read_text(errors="replace").splitlines():
+                k, sep, v = line.partition("=")
+                if sep and k in ("Name", "Exec", "Icon", "Comment", "NoDisplay"):
+                    fields.setdefault(k, v)
+            name = fields.get("Name", src.stem)
+            if fields.get("NoDisplay") == "true" or re.search(r"(?i)uninstall|kaldır", name):
+                continue
+            exec_line = _host_exec(fields.get("Exec", ""))
+            if not exec_line:
+                continue
+            icon = fields.get("Icon", "wine")
+            for size in ("256x256", "128x128", "64x64", "48x48", "32x32"):
+                cand = SANDBOX_DATA / "icons/hicolor" / size / "apps" / f"{icon}.png"
+                if cand.is_file():
+                    icon = str(cand)
+                    break
+            key = re.sub(r"[^a-z0-9]+", "-", str(src.relative_to(src_root)).lower()).strip("-")
+            wanted[f"{key}.desktop"] = (name, "[Desktop Entry]\nType=Application\n"
+                                        f"Name={name}\nComment=Windows programı (Wine)\nExec={exec_line}\n"
+                                        f"Icon={icon}\nCategories=Wine;\nX-alpbahOS-Wine=true\n")
+    MENU_DIR.mkdir(parents=True, exist_ok=True)
+    added = []
+    for old in MENU_DIR.glob("*.desktop"):
+        if old.name not in wanted:
+            old.unlink()
+    for fname, (name, text) in wanted.items():
+        dst = MENU_DIR / fname
+        if not dst.exists() or dst.read_text() != text:
+            if not dst.exists():
+                added.append(name)
+            dst.write_text(text)
+    if added and shutil.which("kbuildsycoca6"):
+        subprocess.run(["kbuildsycoca6"], capture_output=True)
+    return added
+
+
+def main(argv):
+    if argv[:1] == ["--sync"]:
+        sync_menu()
+        return 0
+    if not argv:
+        say("sorry", "Bir .exe dosyasına çift tıklayın.")
+        return 2
+    path = Path(argv[0])
+    if not path.is_file():
+        say("error", f"Dosya bulunamadı: {path}")
+        return 1
+    hit = known_match(path)
+    if hit:
+        app, name = hit
+        if app is None:
+            say("msgbox", f"<b>{path.name}</b> bir Windows kurulum dosyası.<br><br>Bunun yerine şu zaten alpbahOS'ta var: "
+                f"<b>{name}</b>. Uygulama menüsünden açabilirsiniz.")
+            return 0
+        if installed(app):
+            subprocess.Popen(["flatpak", "run", app], start_new_session=True)
+            return 0
+        answer = ask(f"<b>{path.name}</b> bir Windows kurulum dosyası.<br><br><b>{name}</b> uygulamasının "
+                     "Linux sürümü var ve alpbahOS'ta çok daha iyi çalışır. Onu kuralım mı?",
+                     "Linux sürümünü kur (önerilir)", "Windows sürümünü çalıştır", "Vazgeç")
+        if answer == "cancel":
+            return 1
+        if answer == "yes":
+            if alp_install(app, name):
+                subprocess.run(["notify-send", "-a", "alpbahOS", f"{name} kuruldu",
+                                "Uygulama menüsünde. Şimdi açılıyor."], check=False)
+                subprocess.Popen(["flatpak", "run", app], start_new_session=True)
+                return 0
+            return 1
+    return run_with_wine(path)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
