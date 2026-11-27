@@ -14,7 +14,7 @@
 
 ## Ağ
 
-Kablolu ağ gerçek bilgisayarda çalışıyor. NetworkManager ve kablosuz ağ bileşenleri sistemde var; gerçek bir Wi-Fi kartıyla test kaydı henüz yok.
+Kablolu ağ gerçek bilgisayarda çalışıyor. Wi-Fi: USB Wi-Fi adaptörüyle (ASUS USB-N14, Ralink RT5372) gerçek bilgisayarda bağlantı kuruldu (27 Kasım 2026). Başka kartlarda sonuç sürücüye bağlıdır.
 
 ## Okul bilgisayarları için
 

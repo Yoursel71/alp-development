@@ -18,7 +18,7 @@ Steam, Flathub'dan (`alp install steam` Flathub uygulamasını önerir) kurulup 
 
 ## Wi-Fi, Bluetooth ve yazıcı çalışır mı?
 
-Bluetooth ses (hoparlör, kulaklık) R53'te gerçek bilgisayarda çalışıyor. Ağ yazıcısı keşfi ve yazdırma sanal makine testlerinden geçiyor. Gerçek bir Wi-Fi kartıyla ve gerçek bir yazıcıyla test kaydı henüz yok; ayrıntılar [yazıcı ve ağ](/yazici-ag) sayfasında.
+Bluetooth ses (hoparlör, kulaklık) R53'te gerçek bilgisayarda çalışıyor. Ağ yazıcısı keşfi ve yazdırma sanal makine testlerinden geçiyor. Wi-Fi: USB Wi-Fi adaptörüyle (ASUS USB-N14, Ralink RT5372) gerçek bilgisayarda bağlantı kuruldu (27 Kasım 2026). Gerçek bir yazıcıyla test kaydı henüz yok; ayrıntılar [yazıcı ve ağ](/yazici-ag) sayfasında.
 
 ## Secure Boot destekleniyor mu?
 

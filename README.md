@@ -22,9 +22,9 @@ alpbahOS is a **beta**; there is no stable release yet. Test ISOs are on the [In
 **Tested:**
 
 - QEMU (BIOS and UEFI): live session, installs (MSDOS and GPT, LUKS), installed boot, printing, the Welcome app.
-- Real PC (Ryzen 7 5700, RTX 5060, 2026-11-13 → 11-25): USB boot, install, NVIDIA proprietary driver (`alp install nvidia`), Plasma Wayland, sound, wired network, Bluetooth audio (after the R53 fix), Steam (Flatpak), daily use of an R52 install.
+- Real PC (Ryzen 7 5700, RTX 5060, 2026-11-13 → 11-25): USB boot, install, NVIDIA proprietary driver (`alp install nvidia`), Plasma Wayland, sound, wired network, Wi-Fi (ASUS USB-N14 / RT5372, 2026-11-27), Bluetooth audio (after the R53 fix), Steam (Flatpak), daily use of an R52 install.
 
-**Known gaps** (full list in [docs/BACKLOG.md](docs/BACKLOG.md)): no NVIDIA video decode (nvidia-vaapi-driver), Dolphin cannot open phones (MTP), Windows shares (SMB) or SFTP yet, the system `ffmpeg` has no H.264/VP9 encoder (screen recording fails), real Wi-Fi is untested, no Secure Boot.
+**Known gaps** (full list in [docs/BACKLOG.md](docs/BACKLOG.md)): no NVIDIA video decode (nvidia-vaapi-driver), Dolphin cannot open phones (MTP), Windows shares (SMB) or SFTP yet, the system `ffmpeg` has no H.264/VP9 encoder (screen recording fails), no Secure Boot.
 
 ## Download and install
 

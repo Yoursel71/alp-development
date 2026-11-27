@@ -4,7 +4,7 @@
 
 Görev çubuğundaki ağ simgesinden bağlantıları yönet. Kablolu ağ gerçek bilgisayarda çalışıyor; DNS ve HTTPS her turda kontrol ediliyor.
 
-Kablosuz ağ bileşenleri (NetworkManager, wpa_supplicant ve yaygın kartların ürün yazılımları) sistemde var. Gerçek bir Wi-Fi kartıyla test kaydı henüz yok; bir sorunla karşılaşırsan kart modelini yazarak bildir.
+Kablosuz ağ bileşenleri (NetworkManager, wpa_supplicant ve yaygın kartların ürün yazılımları) sistemde var. USB Wi-Fi adaptörüyle (ASUS USB-N14, Ralink RT5372) gerçek bilgisayarda bağlantı kuruldu (27 Kasım 2026). Bir USB adaptör sık sık kopuyorsa onu kasanın arkasındaki başka bir USB girişine tak (yetersiz güç `error -71`/`-110` hatası verir). Bir sorunla karşılaşırsan kart modelini yazarak bildir.
 
 ## Yazıcılar
 

@@ -10,6 +10,7 @@ alpbahOS **Beta 0.9** aşamasında. En yeni test ISO'su **R53c** (26 Kasım 2026
 | Windows'un yanına kurulum | UEFI/GPT disklerde kurulum programında var (R52); sanal makinede test edildi. |
 | Disk şifreleme (LUKS) | Kurulum programında şifreleme sayfası, açılışta Türkçe parola ekranı; sanal makinede test edildi. |
 | NVIDIA | `alp install nvidia` ile kapalı kaynak sürücü; gerçek RTX 5060'ta Plasma Wayland, oyunlar, uyku/uyanma. |
+| Wi-Fi | USB Wi-Fi adaptörüyle (ASUS USB-N14, Ralink RT5372) gerçek bilgisayarda bağlantı kuruldu (27 Kasım 2026). |
 | Ses ve Bluetooth | Ses, Bluetooth hoparlör ve kulaklık (R53) gerçek bilgisayarda çalışıyor. |
 | Uygulamalar | Firefox, LibreOffice, VLC hazır gelir; diğer uygulamalar Flathub'dan (`alp install` önerir). Steam gerçek bilgisayarda kullanılıyor. |
 | Sistem güncellemeleri | İmzalı ve geri alınabilir sistem güncelleyicisi (R52). |
@@ -19,7 +20,7 @@ alpbahOS **Beta 0.9** aşamasında. En yeni test ISO'su **R53c** (26 Kasım 2026
 ## Sıradaki işler
 
 - **Secure Boot:** imzalama henüz yok; Secure Boot kapalı açılmalı.
-- **Gerçek donanım:** Wi-Fi kartı, gerçek yazıcı ve Windows'un yanına gerçek kurulum testleri.
+- **Gerçek donanım:** gerçek yazıcı, Windows'un yanına gerçek kurulum ve farklı Wi-Fi kartları (bir USB Wi-Fi adaptörü çalışıyor).
 - **Medya:** NVIDIA ile donanım video çözme, ekran kaydı için H.264 kodlayıcı.
 - **Dosyalar:** Dolphin'de telefon (MTP), Windows paylaşımları (SMB) ve SFTP.
 - **Paketler:** R53'ün ek dosyalarının `alp` paketlerine dönüşmesi.
