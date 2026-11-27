@@ -32,7 +32,7 @@ esac
     esac
   done
   case "$cmd" in
-    upgrade) echo "  sudo alp update && sudo alp upgrade" ;;
+    upgrade) echo "  sudo alp upgrade" ;;
     install|remove|search) [ "$n" -gt 0 ] || echo "  alp help" ;;
     *) echo "  alp help" ;;
   esac

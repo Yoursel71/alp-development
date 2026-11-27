@@ -320,7 +320,7 @@ def test_upgrade_all_upgrades_outdated_and_pulls_new_dependency(paths, tmp_path:
         "tool": _entry(tmp_path, "tool", "1.0"),
         "newlib": _entry(tmp_path, "newlib", "1.0"),
     }
-    assert alp.cmd_upgrade(_ns(), paths, {"entries": v2}, tmp_path) == 0
+    assert alp.cmd_upgrade(_ns(yalniz_paketler=True), paths, {"entries": v2}, tmp_path) == 0
     db = _db(paths)
     assert db["app"]["version"] == "2.0"
     assert db["newlib"]["reason"] == "dependency"
@@ -332,7 +332,7 @@ def test_upgrade_all_when_nothing_outdated(paths, tmp_path: Path, capsys):
     entries = {"app": _entry(tmp_path, "app")}
     _install(paths, tmp_path, entries, "app")
     capsys.readouterr()
-    assert alp.cmd_upgrade(_ns(), paths, {"entries": entries}, tmp_path) == 0
+    assert alp.cmd_upgrade(_ns(yalniz_paketler=True), paths, {"entries": entries}, tmp_path) == 0
     assert "Her şey güncel" in capsys.readouterr().out
 
 
@@ -364,8 +364,12 @@ def test_info_shows_required_by(paths, tmp_path: Path, capsys):
     entries = {"app": _entry(tmp_path, "app", depends=["lib"]), "lib": _entry(tmp_path, "lib")}
     _install(paths, tmp_path, entries, "app")
     capsys.readouterr()
-    alp.cmd_info({"entries": entries}, alp.load_db(paths), "lib")
+    alp.cmd_info({"entries": entries}, alp.load_db(paths), "lib", as_json=True)
     assert '"required_by": [\n    "app"\n  ]' in capsys.readouterr().out
+    alp.cmd_info({"entries": entries}, alp.load_db(paths), "lib")
+    out = capsys.readouterr().out
+    assert "Ona bağlı olanlar:" in out and "app" in out and "Durum:" in out and "kurulu" in out
+    assert "{" not in out  # the terminal summary is not JSON (R54-MISC-01)
 
 
 # --------------------------------------------------------------------------
@@ -422,7 +426,7 @@ def test_upgrade_all_keeps_back_blocked_package_and_upgrades_the_rest(paths, tmp
     capsys.readouterr()
 
     v2 = dict(v1, lib=_entry(tmp_path, "lib", "2.0"), tool=_entry(tmp_path, "tool", "2.0"))
-    assert alp.cmd_upgrade(_ns(), paths, {"entries": v2}, tmp_path) == 0
+    assert alp.cmd_upgrade(_ns(yalniz_paketler=True), paths, {"entries": v2}, tmp_path) == 0
     out = capsys.readouterr().out
     assert "geri tutuldu: lib (old-app lib<2 gerektiriyor, lib 2.0 olur)" in out
     db = _db(paths)
@@ -435,7 +439,7 @@ def test_upgrade_all_only_kept_back_says_so(paths, tmp_path: Path, capsys):
     _install(paths, tmp_path, v1, "old-app")
     capsys.readouterr()
     v2 = dict(v1, lib=_entry(tmp_path, "lib", "2.0"))
-    assert alp.cmd_upgrade(_ns(), paths, {"entries": v2}, tmp_path) == 0
+    assert alp.cmd_upgrade(_ns(yalniz_paketler=True), paths, {"entries": v2}, tmp_path) == 0
     out = capsys.readouterr().out
     assert "geri tutuldu: lib" in out
     assert "Yükseltilebilecek başka paket yok." in out

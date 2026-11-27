@@ -23,9 +23,9 @@ def run_as(tmp_path, prog, *args):
     ("apt-get", ["install", "nvidia-smi"], "sudo alp install nvidia-smi"),
     ("dnf", ["remove", "htop"], "sudo alp remove htop"),
     ("pacman", ["-S", "htop"], "sudo alp install htop"),
-    ("pacman", ["-Syu"], "sudo alp update && sudo alp upgrade"),
+    ("pacman", ["-Syu"], "sudo alp upgrade"),
     ("apt", ["search", "tema"], "alp search tema"),
-    ("zypper", ["refresh"], "sudo alp update && sudo alp upgrade"),
+    ("zypper", ["refresh"], "sudo alp upgrade"),
     ("apt", [], "alp help"),
     ("yum", ["frobnicate"], "alp help"),
 ])

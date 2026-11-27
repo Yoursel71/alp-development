@@ -168,3 +168,12 @@ def test_alp_remove_cascade_flag(monkeypatch):
     pkb.alp_remove("a", "r", "i", "theme")
     pkb.alp_autoremove("a", "r", "i")
     assert seen == [["remove", "--yes", "--cascade", "theme"], ["remove", "--yes", "theme"], ["autoremove", "--yes"]]
+
+
+def test_alp_plan_turns_non_json_output_into_backend_error(monkeypatch):
+    """ALP-TEST-01: text on stdout (not a plan) is a backend error with alp's message, never a JSONDecodeError."""
+    import subprocess
+    monkeypatch.setattr(pkb, "_run_alp", lambda a, r, i, args, timeout=None:
+                        subprocess.CompletedProcess(args, 0, "[dry-run] Debian kutusu yok\n", ""))
+    with pytest.raises(pkb.AlpBackendError, match="planı okunamadı"):
+        pkb.alp_plan("a", "r", "i", "install", "x")

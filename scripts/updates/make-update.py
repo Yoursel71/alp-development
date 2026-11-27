@@ -9,8 +9,9 @@ and adds/replaces the files from the given stage directories, so a system that s
                  --key ~/.local/share/alpbahos-update-signing/private.pem
 
 Only paths the updater accepts are taken (usr/, etc/xdg/); symlinks and dev files are skipped (the updater refuses
-symlinked targets). OUTDIR gets manifest.json, manifest.json.sig and <name>.tar.gz. Upload those three to the
-`system-updates-v1` release (manifest + sig replace the old ones; old tarballs stay, the manifest still lists them).
+symlinked targets). OUTDIR gets manifest.json, manifest.json.sig, <name>.tar.gz and, when files had to be carried out of a dropped old
+archive, <name>-tasinan.tar.gz. Upload the archives first, then manifest + sig (they replace the old ones); delete
+from the release only the old archives the new manifest no longer lists.
 The private key never goes into the repo.
 """
 import argparse
@@ -80,7 +81,8 @@ def main():
         with tarfile.open(local) as old_tar:
             members = {m.name: m for m in old_tar.getmembers() if m.isfile()}
             if not set(members) & set(files):
-                keep_artifacts.append(art)
+                # UPDATE-DELTA-01: the updater skips an archive whose listed paths are all installed already
+                keep_artifacts.append({**art, 'paths': sorted(members)})
                 continue
             for mname, m in members.items():
                 if mname in wanted_old and mname not in files:
@@ -88,17 +90,27 @@ def main():
         print(f'{name}: replaced paths inside, dropped; {len(carried)} files carried so far')
 
     entries = []
+
+    def add(tar, rel, data, mode):
+        info = tarfile.TarInfo(rel)
+        info.size, info.mode = len(data), mode
+        tar.addfile(info, io.BytesIO(data))
+        entries.append({'path': rel, 'mode': mode, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+
     with tarfile.open(tar_path, 'w:gz') as tar:
-        def add(rel, data, mode):
-            info = tarfile.TarInfo(rel)
-            info.size, info.mode = len(data), mode
-            tar.addfile(info, io.BytesIO(data))
-            entries.append({'path': rel, 'mode': mode, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
         for rel, f in sorted(files.items()):
             executable = f.stat().st_mode & 0o111 and not rel.endswith(NOT_EXEC)
-            add(rel, f.read_bytes(), 0o755 if executable else 0o644)
-        for rel, (data, mode) in sorted(carried.items()):
-            add(rel, data, mode)
+            add(tar, rel, f.read_bytes(), 0o755 if executable else 0o644)
+    # Carried files go into their own archive: the next update that changes one of the new (small, often changing)
+    # files then drops only the small archive and does not ship the carried bulk again (2026-11-27: alp.py rode
+    # in a 67 MB archive).
+    carry_path = a.out / f'{a.name}-tasinan.tar.gz'
+    new_artifacts = [tar_path]
+    if carried:
+        with tarfile.open(carry_path, 'w:gz') as tar:
+            for rel, (data, mode) in sorted(carried.items()):
+                add(tar, rel, data, mode)
+        new_artifacts.insert(0, carry_path)
 
     new_paths = {e['path'] for e in entries}
     today = datetime.date.today()
@@ -113,14 +125,17 @@ def main():
         'files': [f for f in old['files'] if f['path'] not in new_paths] + entries,
         'remove': [p for p in old.get('remove', []) if p not in new_paths],
         'artifacts': keep_artifacts
-                     + [{'url': RELEASE + tar_path.name, 'sha256': hashlib.sha256(tar_path.read_bytes()).hexdigest()}],
+                     + [{'url': RELEASE + p.name, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest(),
+                         'paths': sorted(m.name for m in tarfile.open(p).getmembers() if m.isfile())}
+                        for p in new_artifacts],
     }
     mpath = a.out / 'manifest.json'
     mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n')
     subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', str(a.key), '-in', str(mpath),
                     '-out', str(a.out / 'manifest.json.sig')], check=True)
     print(f"{manifest['version']} (sequence {manifest['sequence']}): {len(entries)} new/changed files, "
-          f"{len(manifest['files'])} total, {tar_path.name} {tar_path.stat().st_size // 1048576} MB")
+          f"{len(manifest['files'])} total; " + ", ".join(f"{p.name} {p.stat().st_size / 1048576:.1f} MB"
+                                                           for p in new_artifacts))
 
 
 main()

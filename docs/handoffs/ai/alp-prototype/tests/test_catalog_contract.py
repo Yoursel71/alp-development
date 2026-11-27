@@ -108,7 +108,7 @@ def test_dry_run_reports_the_unknown_placeholder_too(tmp_path, capsys):
 def test_info_of_uninstalled_recipe_reports_the_recipe_version(tmp_path, capsys):
     index = _recipe_catalog(tmp_path, ["./configure", "--prefix=@PREFIX@"],
                             license="GPL-2.0-or-later", homepage="https://example.org/demo")
-    code, out, _ = _cli(capsys, "--root", str(tmp_path / "root"), "--index", str(index), "info", "demo")
+    code, out, _ = _cli(capsys, "--root", str(tmp_path / "root"), "--index", str(index), "--json", "info", "demo")
     assert code == 0
     info = json.loads(out)
     assert info["status"] == "not-installed"
@@ -149,7 +149,7 @@ def test_missing_or_corrupt_recipe_only_drops_its_fields(tmp_path, capsys):
     (row,) = json.loads(out)
     assert row["name"] == "demo" and "version" not in row
     recipe_file.unlink()
-    code, out, _ = _cli(capsys, "--root", str(tmp_path / "root"), "--index", str(index), "info", "demo")
+    code, out, _ = _cli(capsys, "--root", str(tmp_path / "root"), "--index", str(index), "--json", "info", "demo")
     assert code == 0 and "version" not in json.loads(out)
 
 

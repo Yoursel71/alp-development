@@ -83,7 +83,7 @@ def alp_list(alp_path: Path, root: Path, index: Path) -> list[dict]:
 
 
 def alp_info(alp_path: Path, root: Path, index: Path, name: str) -> dict:
-    proc = _run_alp(alp_path, root, index, ["info", name])
+    proc = _run_alp(alp_path, root, index, ["--json", "info", name])
     if proc.returncode != 0:
         raise AlpBackendError(proc.stderr.strip() or f"alp info {name} başarısız", is_locked=_is_lock_error(proc.stderr))
     return json.loads(proc.stdout)
@@ -131,10 +131,17 @@ def alp_plan(alp_path: Path, root: Path, index: Path, command: str, name: str | 
     confirmation (alp --json --dry-run). A plan with `problems` comes back
     as data (alp exits 1 but prints the plan); an error without a plan
     (unknown package, unsatisfiable dependency, lock) raises."""
-    args = ["--json", "--dry-run", command] + ([name] if name else [])
+    # --no-flathub: like alp_install, the plan never takes the Flathub or Debian-box path (ALP-TEST-01); on a PC with
+    # distrobox an unknown name otherwise got a "[dry-run] Debian kutusu..." text instead of "Bilinmeyen paket"
+    args = ["--json", "--dry-run", "--no-flathub", command] + ([name] if name else [])
     proc = _run_alp(alp_path, root, index, args)
     if proc.stdout.strip():
-        return json.loads(proc.stdout)
+        try:
+            return json.loads(proc.stdout)
+        except ValueError:
+            raise AlpBackendError(proc.stderr.strip() or f"alp {command} planı okunamadı: "
+                                  f"{proc.stdout.strip().splitlines()[0][:200]}",
+                                  is_locked=_is_lock_error(proc.stderr)) from None
     raise AlpBackendError(proc.stderr.strip() or f"alp {command} planı alınamadı", is_locked=_is_lock_error(proc.stderr))
 
 

@@ -2728,7 +2728,8 @@ def _entry_metadata(entry: dict, index_dir: Path | None) -> dict:
     return meta
 
 
-def cmd_search(index: dict, term: str, as_json: bool = False, index_dir: Path | None = None) -> int:
+def cmd_search(index: dict, term: str, as_json: bool = False, index_dir: Path | None = None,
+               everywhere: bool = False, installed: dict | None = None) -> int:
     needle = _fold(term)
     hits = sorted(
         n for n, entry in index["entries"].items()
@@ -2747,29 +2748,224 @@ def cmd_search(index: dict, term: str, as_json: bool = False, index_dir: Path | 
             rows.append(row)
         print(json.dumps(rows, ensure_ascii=False))
         return 0 if hits else 1
-    if not hits:
-        print(f"Eşleşme yok: {term}")
-        return 1
-    width = max(len(n) for n in hits)
-    for n in hits:
-        entry = index["entries"][n]
-        description = entry.get("description", "")
-        print(f"{n.ljust(width)}  {('(' + entry['method'] + ')').ljust(9)}  {description}".rstrip())
-    return 0
+    found = False
+    if hits:
+        found = True
+        print(_search_head("alp kataloğu"))
+        width = max(len(n) for n in hits)
+        for n in hits:
+            entry = index["entries"][n]
+            description = entry.get("description", "")
+            print(f"  {n.ljust(width)}  {('(' + entry['method'] + ')').ljust(9)}  {description}".rstrip())
+    if not term.strip() or not everywhere:
+        if not found:
+            print(f"Eşleşme yok: {term}")
+        return 0 if found else 1
+    installed = installed or {}
+    cands = [c for c in flathub_candidates(term) if _flathub_word_match(term, *c)][:10]
+    if cands:
+        found = True
+        print(_search_head("Flathub") + "  (kurmak için: alp install <kimlik>)")
+        width = max(len(name) for _, name in cands)
+        for app, name in cands:
+            mark = "  [kurulu]" if app in installed else ""
+            print(f"  {name.ljust(width)}  {app}{mark}")
+    debs = kutu_search(term)
+    if debs:
+        found = True
+        boxed = _box_packages_of_caller()
+        print(_search_head("Debian kutusu") + "  (kurmak için: alp install --kutu <paket>)")
+        width = max(len(n) for n, _ in debs)
+        for n, summary in debs[:10]:
+            mark = "  [kurulu]" if n in boxed else ""
+            print(f"  {n.ljust(width)}  {summary}{mark}")
+        if len(debs) > 10:
+            print(f"  ... ve {len(debs) - 10} paket daha")
+    if not found:
+        print(f"Eşleşme yok: {term} (alp kataloğu, Flathub" + (" ve Debian kutusu" if _kutu_usable() else "") + ")")
+        _suggest_name(term, list(index["entries"]))
+    return 0 if found else 1
 
 
-def cmd_info(index: dict, db: dict, name: str, index_dir: Path | None = None) -> int:
-    if name in db["packages"]:
-        pkg = dict(db["packages"][name])
-        pkg["required_by"] = reverse_dependents(index, db["packages"], name)
-        print(json.dumps(pkg, indent=2, ensure_ascii=False))
-        return 0
+def _flathub_word_match(term: str, app: str, name: str) -> bool:
+    """For the search list: the term starts a word of the name or a part of the id (flatpak itself also matches
+    descriptions and the middle of words: "htop" found "beatmatchtopass")."""
+    t = term.lower().strip()
+    if not t:
+        return False
+    if _flathub_rank(term, app, name) == 0:
+        return True
+    words = re.split(r"[^0-9a-zçğıöşü]+", name.lower()) + re.split(r"[._-]", app.lower())
+    return any(w.startswith(t) for w in words if w)
+
+
+def _search_head(title: str) -> str:
+    return f"\033[1;36m{title}\033[0m" if _use_color() else title
+
+
+def _kutu_usable() -> bool:
+    """The box can be searched without asking: it exists and this is the box's own user (not root)."""
+    return not _is_root() and kutu_available() and kutu_exists()
+
+
+def kutu_search(term: str) -> list[tuple[str, str]]:
+    """(package, summary) from `apt-cache search --names-only` in an existing box. Never creates the box."""
+    if len(term.strip()) < 2 or not _kutu_usable():
+        return []
+    out = _flathub_cache_get(term, "debian")
+    if out is None:
+        SPINNER.start(f"Debian kutusunda aranıyor: {term}")
+        try:
+            r = _kutu_run(_kutu_cmd("env", "LC_ALL=C.UTF-8", "apt-cache", "search", "--names-only", term),
+                          capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.SubprocessError):
+            return []
+        finally:
+            SPINNER.stop()
+        out = r.stdout
+        if r.returncode == 0:
+            _flathub_cache_put(term, out, "debian")
+    t = term.lower()
+    rows = []
+    for line in out.splitlines():
+        name, _, summary = line.partition(" - ")
+        name = name.strip()
+        if name and t in name.lower():  # apt also matches "Provides:" names; keep only names that hold the term
+            rows.append((name, summary.strip()))
+    rows.sort(key=lambda r: (r[0] != t, not r[0].startswith(t), len(r[0]), r[0]))
+    return rows
+
+
+def _suggest_name(term: str, names: list[str]) -> None:
+    close = difflib.get_close_matches(term.lower(), names, n=3, cutoff=0.7)
+    if close:
+        print("Bunu mu demek istediniz: " + ", ".join(close))
+
+
+_METHOD_LABEL = {
+    "lfs-base": "alpbahOS taban sistemi",
+    "recipe": "alp tarifi (kaynaktan derlenir)",
+    "core": "alp çekirdek paketi",
+    "flatpak": "Flatpak uygulaması (Flathub)",
+}
+_TR_MONTHS = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim",
+              "Kasım", "Aralık")
+
+
+def _tr_date(stamp: str | None) -> str | None:
+    if not isinstance(stamp, str) or len(stamp) < 10:
+        return None
+    try:
+        y, m, d = (int(x) for x in stamp[:10].split("-"))
+        return f"{d} {_TR_MONTHS[m - 1]} {y}"
+    except (ValueError, IndexError):
+        return None
+
+
+def _tr_size(size) -> str | None:
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+        return None
+    for unit in ("B", "KB", "MB", "GB"):
+        if size < 1024 or unit == "GB":
+            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}".replace(".", ",")
+        size /= 1024
+
+
+def _dep_names(deps) -> list[str]:
+    out = []
+    for d in deps or []:
+        out.append(d if isinstance(d, str) else str(d.get("name", d)) if isinstance(d, dict) else str(d))
+    return out
+
+
+def _print_info_rows(rows: list[tuple[str, str | None]]) -> None:
+    rows = [(k, v) for k, v in rows if v]
+    width = max(len(k) for k, _ in rows) + 1
+    for key, value in rows:
+        lines = str(value).split("\n")
+        print(f"{key + ':':<{width + 1}} {lines[0]}")
+        for line in lines[1:]:
+            print(f"{'':<{width + 1}} {line}")
+
+
+def cmd_info(index: dict, db: dict, name: str, index_dir: Path | None = None, as_json: bool = False,
+             box: dict | None = None) -> int:
+    """R54-MISC-01: a Turkish summary on the terminal; --json keeps the old record for scripts and the PackageKit
+    backend."""
     entry = index["entries"].get(name)
-    if entry is None:
-        print(f"Bilinmeyen paket: {name}", file=sys.stderr)
+    if as_json:
+        if name in db["packages"]:
+            pkg = dict(db["packages"][name])
+            pkg["required_by"] = reverse_dependents(index, db["packages"], name)
+            print(json.dumps(pkg, indent=2, ensure_ascii=False))
+            return 0
+        if entry is None:
+            print(f"Bilinmeyen paket: {name}", file=sys.stderr)
+            return 1
+        print(json.dumps({"name": name, **entry, **_entry_metadata(entry, index_dir), "status": "not-installed"},
+                         indent=2, ensure_ascii=False))
+        return 0
+
+    pkg = db["packages"].get(name)
+    boxed = (box or {}).get(name)
+    if pkg is None and entry is None and boxed is None:
+        print(f"Bilinmeyen paket: {name}. alp kataloğunda yok ve kurulu değil.", file=sys.stderr)
+        print(f"Flathub ve Debian'da aramak için: alp search {name}", file=sys.stderr)
         return 1
-    print(json.dumps({"name": name, **entry, **_entry_metadata(entry, index_dir), "status": "not-installed"},
-                     indent=2, ensure_ascii=False))
+    if pkg is None and entry is None:
+        _print_info_rows([
+            ("Paket", name), ("Sürüm", boxed.get("version")),
+            ("Durum", f"kurulu, Debian kutusunda ({boxed.get('box', KUTU_NAME)})"),
+            ("Yöntem", "Debian 13 paketi (apt, Distrobox)"),
+            ("Kurulma", _tr_date(boxed.get("installed_at"))),
+            ("Kaldırmak", f"alp remove {name}"),
+        ])
+        return 0
+
+    meta = _entry_metadata(entry, index_dir) if entry else {}
+    method = (pkg or entry).get("method", "?")
+    description = (entry or {}).get("description") or (pkg or {}).get("description")
+    rows: list[tuple[str, str | None]] = [("Paket", name), ("Açıklama", description)]
+    if pkg:
+        version = pkg.get("version")
+        rows.append(("Sürüm", None if version == "unknown" else version))
+        new = meta.get("version")
+        if new and version not in (None, "unknown") and method != "flatpak" and vercmp(new, version) > 0:
+            rows.append(("Yeni sürüm", f"{new}  (yükseltmek için: sudo alp upgrade {name})"))
+        status = "kurulu"
+        notes = []
+        if pkg.get("reason") == "dependency":
+            notes.append("bağımlılık olarak geldi")
+        if pkg.get("protected"):
+            notes.append("korumalı")
+        if pkg.get("status", "installed") != "installed":
+            status = pkg["status"]
+        rows.append(("Durum", status + (f" ({', '.join(notes)})" if notes else "")))
+    else:
+        rows += [("Sürüm", meta.get("version")), ("Durum", "kurulu değil")]
+    rows.append(("Yöntem", _METHOD_LABEL.get(method, method)))
+    if method == "flatpak":
+        rows.append(("Flatpak kimliği", (pkg or {}).get("flatpak_ref") or (entry or {}).get("flatpak_ref")))
+    rows += [("Lisans", meta.get("license")), ("Ana sayfa", meta.get("homepage")),
+             ("İndirme boyutu", _tr_size(meta.get("size")))]
+    depends = _dep_names((pkg or entry or {}).get("depends"))
+    rows.append(("Gerektirdikleri", ", ".join(depends) if depends else None))
+    if pkg:
+        required_by = reverse_dependents(index, db["packages"], name)
+        rows.append(("Ona bağlı olanlar", ", ".join(required_by) if required_by else None))
+        rows.append(("Kurulma", _tr_date(pkg.get("installed_at"))))
+        files = pkg.get("files") or []
+        if files:
+            shown = "\n".join("/" + f.lstrip("/") for f in files[:5])
+            more = f"\n... ve {len(files) - 5} dosya daha" if len(files) > 5 else ""
+            rows.append((f"Dosyalar ({len(files)})", shown + more))
+        if method == "lfs-base":
+            rows.append(("Not", "Taban sistemin parçası; alp ile kaldırılmaz/yükseltilmez, sistem güncellemesiyle gelir."))
+        else:
+            rows.append(("Kaldırmak", f"sudo alp remove {name}"))
+    else:
+        rows.append(("Kurmak", f"sudo alp install {name}"))
+    _print_info_rows(rows)
     return 0
 
 
@@ -3371,19 +3567,67 @@ def _flathub_rank(term: str, app: str, name: str) -> int:
     return 2
 
 
+# ALP-SEARCH-01: `flatpak search` reads the whole AppStream file each time (1-2 s) and a Debian search has to enter the
+# box (1 s). Each answer for a term is kept for a day in the caller's cache, so a repeated search or the install right
+# after it is quick. Display data only: the install itself always asks flatpak or apt again.
+_FLATHUB_CACHE_TTL = 24 * 3600
+
+
+def _flathub_cache_file() -> Path:
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(_kutu_home(), ".cache")
+    return Path(base) / "alp" / "flathub-search.json"
+
+
+def _flathub_cache_get(term: str, kind: str = "flathub") -> str | None:
+    try:
+        data = json.loads(_flathub_cache_file().read_text(encoding="utf-8"))
+        hit = data.get(f"{kind}:{term.lower()}")
+        if isinstance(hit, dict) and time.time() - float(hit.get("at", 0)) < _FLATHUB_CACHE_TTL:
+            return str(hit["out"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return None
+
+
+def _flathub_cache_put(term: str, out: str, kind: str = "flathub") -> None:
+    path = _flathub_cache_file()
+    try:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                data = {}
+        except (OSError, ValueError):
+            data = {}
+        now = time.time()
+        data = {k: v for k, v in data.items()
+                if isinstance(v, dict) and now - float(v.get("at", 0)) < _FLATHUB_CACHE_TTL}
+        data[f"{kind}:{term.lower()}"] = {"at": now, "out": out}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+    except (OSError, ValueError, TypeError):
+        pass  # a cache that cannot be written only costs speed
+
+
 def flathub_candidates(term: str) -> list[tuple[str, str]]:
     """Flathub apps for `term` as (application id, name), best match first (D163). Empty when flatpak, the Flathub
     remote or its AppStream data is missing; this is only an offer, never an error."""
     if shutil.which("flatpak") is None:
         return []
-    SPINNER.start(f"Flathub'da aranıyor: {term}")
-    try:
-        out = subprocess.run(["flatpak", "search", "--columns=application,name,remotes", term],
-                             capture_output=True, text=True, timeout=120).stdout
-    except (OSError, subprocess.SubprocessError):
-        return []
-    finally:
-        SPINNER.stop()
+    out = _flathub_cache_get(term)
+    if out is None:
+        SPINNER.start(f"Flathub'da aranıyor: {term}")
+        try:
+            r = subprocess.run(["flatpak", "search", "--columns=application,name,remotes", term],
+                               capture_output=True, text=True, timeout=120)
+        except (OSError, subprocess.SubprocessError):
+            return []
+        finally:
+            SPINNER.stop()
+        out = r.stdout
+        if r.returncode == 0:
+            _flathub_cache_put(term, out)
     rows: list[tuple[str, str]] = []
     for line in out.splitlines():
         parts = [p.strip() for p in line.split("\t")]
@@ -3547,6 +3791,7 @@ def _kutu_env() -> dict[str, str]:
 def _kutu_run(cmd: list[str], **kw):
     if not kw.get("capture_output"):
         SPINNER.stop()  # the command prints to the terminal itself
+        sys.stdout.flush()  # our earlier lines first, also when stdout is a pipe
     return subprocess.run(cmd, env=_kutu_env(), **kw)
 
 
@@ -3663,6 +3908,7 @@ def _as_box_user(argv: list[str]) -> int:
     cmd = [sys.executable, "-I", me, _AS_USER_FLAG, user, "--", "/usr/bin/env", "-i", *env, sys.executable, "-I", me,
            *argv]
     SPINNER.stop()
+    sys.stdout.flush()  # the child writes to the same terminal or pipe: keep the order
     return subprocess.run(cmd).returncode
 
 
@@ -3923,7 +4169,201 @@ def _drop_kept_back(index: dict, index_dir: Path, installed: dict, targets: list
     return accepted, kept
 
 
+# ALP-UPGRADE-ALL-01: a plain `alp upgrade` brings everything up to date in one go: the signed alpbahOS system update,
+# the alp packages, the Flatpak apps and the user's Debian box, each with its own question. A name, --json (the
+# PackageKit plan), --no-flathub (PackageKit) or --yalniz-paketler keeps the old alp-packages-only behaviour. The system
+# update runs before the alp lock is taken: alpbahos-update takes the same lock itself.
+_UPGRADE_STEPS = ("Sistem güncellemesi", "alp paketleri", "Flatpak uygulamaları", "Debian kutusu")
+
+
+def _upgrade_header(n: int) -> None:
+    SPINNER.stop()
+    print(f"\n[{n}/{len(_UPGRADE_STEPS)}] {_UPGRADE_STEPS[n - 1]}")
+
+
+def _upgrade_system(args: argparse.Namespace) -> str:
+    if shutil.which("alpbahos-update") is None:
+        print("alpbahos-update bu sistemde yok, atlandı.")
+        return "atlandı"
+    SPINNER.start("Sistem güncellemesi denetleniyor")
+    try:
+        r = subprocess.run(["alpbahos-update", "--check"], capture_output=True, text=True, timeout=180)
+    except subprocess.TimeoutExpired:
+        r = None
+    SPINNER.stop()
+    if r is None or r.returncode != 0:
+        why = "zaman aşımı" if r is None else _first_line(r.stderr or r.stdout or "bilinmeyen hata")
+        print(f"Denetlenemedi ({why}). İnternet bağlantısını kontrol edin.")
+        return "hata"
+    lines = [line for line in r.stdout.splitlines() if line.strip()]
+    if not lines or lines[0].startswith("Sistem güncel"):
+        print(lines[0] if lines else "Sistem güncel.")
+        return "güncel"
+    print(lines[0])
+    changes = lines[1:]
+    for line in changes[-6:]:
+        print(line)
+    if len(changes) > 6:
+        print(f" ... (toplam {len(changes)} değişiklik; hepsi: alpbahos-update --check)")
+    if args.dry_run:
+        return "kurulurdu"
+    if not _confirm("Sistem güncellemesi kurulsun mu?", getattr(args, "yes", False)):
+        return "atlandı"
+    sys.stdout.flush()
+    if subprocess.run(["alpbahos-update", "--yes"], check=False).returncode != 0:
+        return "hata"
+    return "kuruldu"
+
+
+def _flatpak_updates() -> list[str] | None:
+    r = subprocess.run(["flatpak", "remote-ls", "--updates", "--system", "--columns=application,version"],
+                       capture_output=True, text=True, timeout=300, check=False)
+    if r.returncode != 0:
+        return None
+    return [" ".join(line.split()) for line in r.stdout.splitlines() if line.strip()]
+
+
+def _refresh_flatpak_versions(paths: Paths) -> None:
+    r = subprocess.run(["flatpak", "list", "--system", "--columns=application,version"],
+                       capture_output=True, text=True, check=False)
+    versions = dict(line.split("\t", 1) for line in r.stdout.splitlines() if "\t" in line)
+    with DbLock(paths.lock_file):
+        db = load_db(paths)
+        changed = False
+        for name, pkg in db["packages"].items():
+            new = versions.get(pkg.get("flatpak_ref") or name, "").strip()
+            if pkg.get("method") == "flatpak" and new and pkg.get("version") != new:
+                pkg["version"] = new
+                changed = True
+        if changed:
+            save_db(paths, db)
+
+
+def _upgrade_flatpak(args: argparse.Namespace, paths: Paths) -> str:
+    if shutil.which("flatpak") is None:
+        print("Flatpak yok, atlandı.")
+        return "atlandı"
+    SPINNER.start("Flathub'da yeni sürümler aranıyor")
+    try:
+        updates = _flatpak_updates()
+    except subprocess.TimeoutExpired:
+        updates = None
+    SPINNER.stop()
+    if updates is None:
+        print("Flathub'a ulaşılamadı.")
+        return "hata"
+    if not updates:
+        print("Flatpak uygulamaları güncel.")
+        return "güncel"
+    print(f"{len(updates)} güncelleme var:")
+    for line in updates[:12]:
+        print(f"  {line}")
+    if len(updates) > 12:
+        print(f"  ... ve {len(updates) - 12} tane daha")
+    if args.dry_run:
+        return "kurulurdu"
+    if not _confirm("Flatpak uygulamaları güncellensin mi?", getattr(args, "yes", False)):
+        return "atlandı"
+    sys.stdout.flush()
+    if subprocess.run(["flatpak", "update", "--system", "-y", "--noninteractive"], check=False).returncode != 0:
+        return "hata"
+    _refresh_flatpak_versions(paths)
+    return "kuruldu"
+
+
+def _upgrade_kutu_steps(args: argparse.Namespace) -> int:
+    """`alp upgrade --kutu`, as the box's user: apt upgrade inside the Debian box. 0 nothing to do or no box,
+    1 failed, 2 the user said no, 3 would upgrade (dry run), 4 upgraded."""
+    if not kutu_available() or not kutu_exists():
+        print("Debian kutusu yok, atlandı.")
+        return 0
+    SPINNER.start("Debian kutusunda yeni sürümler aranıyor")
+    r = _kutu_run(_kutu_cmd("sudo", "apt-get", "update", "-qq"), capture_output=True, text=True, timeout=900)
+    if r.returncode != 0:
+        SPINNER.stop()
+        print(f"Debian kutusu güncellenemedi: {_first_line(r.stderr or r.stdout or '?')}")
+        return 1
+    r = _kutu_run(_kutu_cmd("env", "LC_ALL=C", "apt", "list", "--upgradable"), capture_output=True, text=True,
+                  timeout=300)
+    SPINNER.stop()
+    names = [line.split("/", 1)[0] for line in r.stdout.splitlines() if "/" in line and "[upgradable" in line]
+    if not names:
+        print("Debian kutusu güncel.")
+        return 0
+    print(f"{len(names)} paket yükseltilebilir: " + ", ".join(names[:15]) + (" ..." if len(names) > 15 else ""))
+    if args.dry_run:
+        return 3
+    if not _confirm("Debian kutusu yükseltilsin mi?", getattr(args, "yes", False)):
+        return 2
+    r = _kutu_run(_kutu_cmd("sudo", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "upgrade", "-y"))
+    if r.returncode != 0:
+        return 1
+    home = _kutu_home()
+    state = load_kutu(home)
+    for name, record in state["packages"].items():
+        q = _kutu_run(_kutu_cmd("dpkg-query", "-W", "-f=${Version}", name), capture_output=True, text=True)
+        if q.returncode == 0 and q.stdout.strip():
+            record["version"] = q.stdout.strip()
+    save_kutu(home, state)
+    return 4
+
+
+def _upgrade_kutu(args: argparse.Namespace) -> str:
+    if not kutu_available():
+        print("Debian kutusu kullanılmıyor (distrobox yok), atlandı.")
+        return "atlandı"
+    argv = ["upgrade", "--kutu", "--kutu-adim-kodu"] + (["--yes"] if getattr(args, "yes", False) else []) \
+        + (["--dry-run"] if args.dry_run else [])
+    try:
+        rc = _as_box_user(argv) if _is_root() else _upgrade_kutu_steps(args)
+    except AlpError as exc:
+        print(f"Atlandı: {exc}")
+        return "atlandı"
+    return {0: "güncel", 2: "atlandı", 3: "kurulurdu", 4: "kuruldu"}.get(rc, "hata")
+
+
+def _upgrade_everything(args: argparse.Namespace, paths: Paths, index: dict, index_dir: Path) -> int:
+    if not args.dry_run and not _is_root():
+        raise AlpError("Tüm sistemi güncellemek yönetici yetkisi ister: sudo alp upgrade "
+                       "(yalnız bakmak için: alp upgrade --dry-run)")
+    results = []
+    _upgrade_header(1)
+    results.append(_upgrade_system(args))
+    _upgrade_header(2)
+    try:
+        rc = _upgrade_alp_packages(args, paths, index, index_dir, everything=True)
+        results.append("tamam" if rc == 0 else "atlandı")
+    except AlpError as exc:
+        print(f"alp: hata: {exc}", file=sys.stderr)
+        results.append("hata")
+    _upgrade_header(3)
+    results.append(_upgrade_flatpak(args, paths))
+    _upgrade_header(4)
+    results.append(_upgrade_kutu(args))
+    print("\nÖzet:")
+    for step, result in zip(_UPGRADE_STEPS, results):
+        print(f"  {step + ':':<22} {result}")
+    if results[0] == "kuruldu":
+        print("Sistem güncellemesinin tamamı için oturumu kapatıp açın.")
+    return 1 if "hata" in results else 0
+
+
 def cmd_upgrade(args: argparse.Namespace, paths: Paths, index: dict, index_dir: Path) -> int:
+    if getattr(args, "kutu", False):
+        if _is_root():
+            return {"hata": 1}.get(_upgrade_kutu(args), 0)
+        rc = _upgrade_kutu_steps(args)
+        if getattr(args, "kutu_adim_kodu", False):
+            return rc  # the root `alp upgrade` that started this step reads the detailed code
+        return 1 if rc not in (0, 2, 3, 4) else 0
+    if not (getattr(args, "name", None) or getattr(args, "json", False) or getattr(args, "no_flathub", False)
+            or getattr(args, "yalniz_paketler", False)):
+        return _upgrade_everything(args, paths, index, index_dir)
+    return _upgrade_alp_packages(args, paths, index, index_dir)
+
+
+def _upgrade_alp_packages(args: argparse.Namespace, paths: Paths, index: dict, index_dir: Path,
+                          everything: bool = False) -> int:
     with _transaction_lock(paths, args.dry_run):
         _require_no_pending(paths)
         db = load_db(paths)
@@ -3954,7 +4394,7 @@ def cmd_upgrade(args: argparse.Namespace, paths: Paths, index: dict, index_dir: 
                     flatpaks.append(pkg)
                 elif vercmp(catalog_version(index, index_dir, pkg), installed[pkg]["version"]) > 0:
                     targets.append(pkg)
-            if flatpaks:
+            if flatpaks and not everything:
                 print(f"flatpak paketleri ({', '.join(flatpaks)}) için 'flatpak update' kullanın.")
             targets, kept = _drop_kept_back(index, index_dir, installed, targets)
 
@@ -3966,7 +4406,8 @@ def cmd_upgrade(args: argparse.Namespace, paths: Paths, index: dict, index_dir: 
             if name:
                 print(f"{name} zaten güncel ({installed[name]['version']}).")
             else:
-                print("Yükseltilebilecek başka paket yok." if kept else "Her şey güncel.")
+                print("Yükseltilebilecek başka paket yok." if kept
+                      else "alp paketleri güncel." if everything else "Her şey güncel.")
             return 0
 
         _plan_or_refuse(index, installed, steps)
@@ -4576,7 +5017,7 @@ def main_help() -> str:
 
     sections = [
         ("Paket bulma", [
-            ("search <kelime>", "Katalogda paket ara"),
+            ("search <kelime>", "alp, Flathub ve Debian'da ara"),
             ("info <paket>", "Paketin ayrıntılarını göster"),
             ("list", "Kurulu paketleri listele"),
         ]),
@@ -4584,7 +5025,7 @@ def main_help() -> str:
             ("install <paket>", "Paketi kur; alp'de yoksa Flathub'dan ya da Debian kutusundan"),
             ("install --kutu <paket>", "Debian paketini kutuya (apt) kur"),
             ("remove <paket>", "Paketi kaldır"),
-            ("upgrade [paket]", "Paketi yükselt; ad verilmezse hepsini"),
+            ("upgrade [paket]", "Her şeyi güncelle: sistem, alp, Flatpak, Debian kutusu"),
             ("autoremove", "Artık gerekmeyen bağımlılıkları kaldır"),
         ]),
         ("Bakım", [
@@ -4597,8 +5038,12 @@ def main_help() -> str:
         ("Seçenekler", [
             ("-y, --yes", "Onay sormadan devam et"),
             ("--dry-run", "Ne yapılacağını göster, hiçbir şeyi değiştirme"),
-            ("--json", "search/list çıktısını JSON olarak ver"),
+            ("--json", "search/list/info çıktısını JSON olarak ver"),
             ("--keep-build", "Derleme dosyalarını silme (hata ayıklama için)"),
+        ]),
+        ("Türkçe de yazabilirsiniz", [
+            ("kur, ara, kaldır, güncelle", "install, search, remove, upgrade ile aynı"),
+            ("bilgi, liste, temizle", "info, list, autoremove ile aynı"),
         ]),
     ]
     width = max(len(c) for _, items in sections for c, _ in items)
@@ -4616,7 +5061,7 @@ def main_help() -> str:
         f"  alp install figlet       {dim('# kur (önce planı gösterip onay ister)')}",
         f"  alp install htop         {dim('# alp ve Flathub da yoksa Debian kutusuna (apt) kurar')}",
         f"  alp remove -y figlet     {dim('# sormadan kaldır')}",
-        f"  alp upgrade              {dim('# eskimiş her şeyi yükselt')}",
+        f"  sudo alp upgrade         {dim('# sistemi, uygulamaları, kutuyu güncelle')}",
         "",
         f"Bir komutun ayrıntıları için: {cmd('alp <komut> --help')}",
         dim("Geliştirici seçenekleri (--root, --index, --relocate, adopt-base): alp help gelistirici"),
@@ -4734,7 +5179,7 @@ def build_parser() -> argparse.ArgumentParser:
         g.add_argument("--dry-run", action="store_true", default=default,
                        help="Ne yapılacağını göster, hiçbir şeyi değiştirme")
         g.add_argument("--json", action="store_true", default=default,
-                       help="search/list çıktısını ve --dry-run işlem planını JSON olarak ver (info her zaman JSON)")
+                       help="search/list/info çıktısını ve --dry-run işlem planını JSON olarak ver")
         g.add_argument("--keep-build", action="store_true", default=default,
                        help="Başarılı kurulumdan sonra derleme dosyalarını silme")
         g.add_argument("--root", default=None if default is False else default, help=argparse.SUPPRESS)
@@ -4771,12 +5216,13 @@ def build_parser() -> argparse.ArgumentParser:
             sp.add_argument("-y", "--yes", action="store_true", help="Onay sormadan devam et")
         return sp
 
-    sp = command("search", args="<kelime>", description="Katalogda adı veya açıklaması kelimeyi içeren paketleri listeler. Hiçbir şey kurmaz.",
+    sp = command("search", args="<kelime>", description="alp kataloğunda, Flathub'da ve (varsa) Debian kutusunda arar. Hiçbir şey kurmaz.",
                  epilog="Örnek:\n  alp search tema\n  alp search \"\"      # tüm katalog")
     sp.add_argument("term", metavar="kelime", help="Aranacak kelime")
+    sp.add_argument("--katalog", action="store_true", help="Yalnız alp kataloğunda ara (Flathub ve Debian'a bakma)")
 
-    sp = command("info", args="<paket>", description="Paketin katalog ve kurulum bilgilerini JSON olarak gösterir.",
-                 epilog="Örnek:\n  alp info figlet")
+    sp = command("info", args="<paket>", description="Paketin sürümünü, durumunu, bağımlılıklarını ve dosyalarını gösterir (--json ile makine için).",
+                 epilog="Örnek:\n  alp info figlet\n  alp info --json figlet")
     sp.add_argument("name", metavar="paket", help="Paket adı")
 
     sp = command("install", args="<paket>", description="Paketi ve katalogdan gerektirdiği paketleri kurar. Önce işlem planını gösterip onay ister.",
@@ -4786,9 +5232,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--kutu", action="store_true",
                     help="Debian 13 kutusuna (Distrobox) apt ile kur; komutlar ~/.local/bin'e, uygulamalar menüye gelir")
 
-    sp = command("upgrade", args="[paket]", description="Kurulu paketi yeni sürüme yükseltir. Ad verilmezse eskimiş tüm paketleri yükseltir.",
-                 confirm=True, epilog="Örnek:\n  alp upgrade\n  alp upgrade figlet")
-    sp.add_argument("name", metavar="paket", nargs="?", help="Paket adı (boşsa hepsi)")
+    sp = command("upgrade", args="[paket]",
+                 description="Ad verilmezse her şeyi günceller: alpbahOS sistem güncellemesi, alp paketleri, Flatpak "
+                             "uygulamaları ve Debian kutusu (her adım ayrıca sorulur). Ad verilirse yalnız o paketi yükseltir.",
+                 confirm=True, epilog="Örnek:\n  sudo alp upgrade\n  alp upgrade --dry-run      # yalnız göster\n"
+                                      "  sudo alp upgrade figlet\n  alp upgrade --kutu         # yalnız Debian kutusu")
+    sp.add_argument("name", metavar="paket", nargs="?", help="Paket adı (boşsa her şey)")
+    sp.add_argument("--yalniz-paketler", action="store_true", help="Yalnız alp paketlerini yükselt (eski davranış)")
+    sp.add_argument("--kutu", action="store_true", help="Yalnız Debian kutusunu (apt) yükselt")
+    sp.add_argument("--kutu-adim-kodu", action="store_true", help=argparse.SUPPRESS)
 
     sp = command("remove", args="<paket>", description="Kurulu paketi kaldırır. Başka bir paket ona bağlıysa --cascade olmadan reddeder.",
                  confirm=True, epilog="Örnek:\n  alp remove figlet\n  alp remove --cascade libfoo")
@@ -4842,9 +5294,32 @@ def resolve_index_path(index_arg: str | None, paths: "Paths") -> Path:
     raise AlpError("Bu komut için --index PATH gereklidir (varsayılan katalog yok: %s)." % candidate)
 
 
+# ALP-TR-ALIAS-01: Turkish command words, and the apt words people type out of habit, mean the alp command.
+_COMMAND_ALIASES = {
+    "kur": "install", "yükle": "install", "yukle": "install", "ara": "search", "bul": "search",
+    "kaldır": "remove", "kaldir": "remove", "sil": "remove", "uninstall": "remove", "purge": "remove",
+    "güncelle": "upgrade", "guncelle": "upgrade", "yükselt": "upgrade", "yukselt": "upgrade",
+    "full-upgrade": "upgrade", "dist-upgrade": "upgrade",
+    "bilgi": "info", "show": "info", "göster": "info", "goster": "info", "liste": "list", "listele": "list",
+    "yardım": "help", "yardim": "help", "denetle": "check", "temizle": "autoremove",
+}
+
+
+def _expand_alias(argv: list[str]) -> list[str]:
+    for i, arg in enumerate(argv):
+        if arg.startswith("-"):
+            if arg in ("--root", "--index", "--progress-fd", "--keyring", "--allowed-keys", "--jobs"):
+                return argv  # the next word is that option's value: leave the line alone
+            continue
+        if arg.lower() in _COMMAND_ALIASES:
+            return argv[:i] + [_COMMAND_ALIASES[arg.lower()]] + argv[i + 1:]
+        return argv
+    return argv
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(_expand_alias(list(sys.argv[1:] if argv is None else argv)))
     if SPINNER.enabled and not isinstance(sys.stdout, _Clearing):
         sys.stdout, sys.stderr = _Clearing(sys.stdout), _Clearing(sys.stderr)
     if args.command in ("install", "remove", "upgrade", "update", "search", "autoremove", "check"):
@@ -4895,10 +5370,14 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
             index = None
         if args.command == "search":
-            return cmd_search(index, args.term, as_json=args.json, index_dir=index_dir)
+            return cmd_search(index, args.term, as_json=args.json, index_dir=index_dir,
+                              everywhere=not (args.json or getattr(args, "no_flathub", False)
+                                              or getattr(args, "katalog", False)),
+                              installed=None if args.json else load_db(paths)["packages"])
         if args.command == "info":
             db = load_db(paths)
-            return cmd_info(index, db, args.name, index_dir=index_dir)
+            return cmd_info(index, db, args.name, index_dir=index_dir, as_json=args.json,
+                            box=None if args.json else _box_packages_of_caller())
         if args.command == "list":
             return cmd_list(load_db(paths), as_json=args.json, box=None if args.json else _box_packages_of_caller())
         paths.keep_build = getattr(args, "keep_build", False)
