@@ -3413,6 +3413,67 @@ def _choose_flathub(term: str, cands: list[tuple[str, str]], assume_yes: bool) -
     return None
 
 
+
+# APP-NOTES-01: some Flathub apps need a fix that came with a system update. Installing one on a system that has not
+# taken that update gives an app that fails at first start (Steam: "X'i açın" / cannot open display), so alp says so
+# before the install and offers to run the update first. The fix itself is the login xhost grant of user-defaults.
+_UPDATE_STATE = Path("/var/lib/alpbahos-updates/state.json")
+_APP_NOTES = {
+    "com.valvesoftware.Steam": {
+        "sequence": 7, "version": "2026.11.27.1", "xhost": True,
+        "problem": "Steam bu sürümde açılırken \"X'i açın\" (cannot open display) hatası verip açılmaz.",
+    },
+}
+
+
+def _system_update_sequence() -> int:
+    try:
+        return int(json.loads(_UPDATE_STATE.read_text()).get("sequence", 0))
+    except (OSError, ValueError, AttributeError):
+        return 0
+
+
+def _xhost_grant() -> None:
+    """The grant user-defaults gives at login, given now: a system updated during this session has not logged in
+    since, so the app would still fail until the next login. Under sudo the user's DISPLAY/XAUTHORITY are kept."""
+    user = os.environ.get("SUDO_USER") or pwd.getpwuid(os.getuid()).pw_name
+    if not os.environ.get("DISPLAY") or shutil.which("xhost") is None:
+        return
+    subprocess.run(["xhost", f"+si:localuser:{user}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                   check=False)
+
+
+def _app_note(app: str, name: str, args: argparse.Namespace) -> bool:
+    """Warns about an app that needs a newer system; False when the user stops. True to continue."""
+    note = _APP_NOTES.get(app)
+    if note is None:
+        return True
+    if _system_update_sequence() >= note["sequence"]:
+        if note.get("xhost") and not args.dry_run:
+            _xhost_grant()
+        return True
+    SPINNER.stop()
+    bar = "!" * 64
+    print(f"\n{bar}\n  UYARI: {name} için sistem güncel değil.\n  {note['problem']}\n"
+          f"  Düzeltme alpbahOS {note['version']} güncellemesinde geldi.\n{bar}\n")
+    if args.dry_run:
+        return True
+    if _confirm("Önce sistem güncellensin mi? (önerilir)", getattr(args, "yes", False)):
+        cmd = ["alpbahos-update", "--yes"]
+        if not _is_root():
+            cmd = ["sudo"] + cmd
+        rc = subprocess.run(cmd, check=False).returncode
+        if rc != 0 or _system_update_sequence() < note["sequence"]:
+            print("Güncelleme tamamlanamadı. Menüden 'alpbahOS Güncelleme' ile tekrar deneyin.")
+            return _confirm(f"{name} yine de kurulsun mu?", False)
+        if note.get("xhost"):
+            _xhost_grant()
+        print("Sistem güncellendi, kuruluma devam ediliyor.\n")
+        return True
+    print(f"Güncellemeden kurulursa {name} açılmayabilir. Sonra güncellemek için: alpbahos-update")
+    return _confirm(f"{name} yine de kurulsun mu?", False)
+
+
 def _install_from_flathub(args: argparse.Namespace, paths: Paths,
                           cands: list[tuple[str, str]] | None = None) -> int:
     """D163: a name that is not in the alp catalogue is looked up on Flathub; after a yes the app is installed with
@@ -3431,6 +3492,9 @@ def _install_from_flathub(args: argparse.Namespace, paths: Paths,
         print("İptal edildi, hiçbir şey değişmedi.")
         return 1
     app, name = choice
+    if not _app_note(app, name, args):
+        print("İptal edildi, hiçbir şey değişmedi.")
+        return 1
     paths.ensure()
     with DbLock(paths.lock_file):
         _require_no_pending(paths)
