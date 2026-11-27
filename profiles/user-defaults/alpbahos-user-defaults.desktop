@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=alpbahOS kullanıcı ayarları
+Comment=Girişte Flatpak X erişimi, terminal ve duvar kâğıdı varsayılanları
+Exec=/usr/libexec/alpbahos/user-defaults
+NoDisplay=true
+X-KDE-autostart-phase=2
+OnlyShowIn=KDE;

@@ -44,9 +44,12 @@ panel.addWidget("org.kde.plasma.systemtray");
 panel.addWidget("org.kde.plasma.digitalclock");
 panel.addWidget("org.kde.plasma.showdesktop"); // Win+D benzeri: masaüstünü geçici göster
 
-// Duvar kâğıdı eklentisi; görüntünün kendisi look-and-feel defaults [Wallpaper] Image
-// anahtarından gelir (libkworkspace DefaultWallpaper), burada yol sabitlenmez.
+// Duvar kâğıdı: eklenti ve resim yolu açıkça yazılır (WP-KCM-POTD-01). Yalnız look-and-feel defaults
+// [Wallpaper] Image'a bırakılınca appletsrc'de Image anahtarı olmuyordu ve Ayarlar > Duvar Kâğıdı
+// boş bir "Günün Resmi" sayfasıyla açılıyordu.
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].wallpaperPlugin = "org.kde.image";
+    desktopsArray[j].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    desktopsArray[j].writeConfig("Image", "file:///usr/share/wallpapers/alpbahOS-Brand/");
 }

@@ -1,0 +1,45 @@
+#!/bin/bash
+# alpbahOS user defaults at login (autostart, every login; one-time parts keep a marker in ~/.local/state).
+#  - XAU-XHOST-01: this flatpak is built without libXau, so the X cookie never reaches a sandbox and X11 Flatpak
+#    apps (Steam) fail with "Unable to open connection to X". Allow the user's own processes on Xwayland instead
+#    (si:localuser = same Unix user only; it already owns the cookie). Every login. Real fix: rebuild flatpak.
+#  - BLESH-DEFAULTS-01: ~/.config/blesh/init.sh with alpbahOS defaults (no "[ble: exit N]" after a failing
+#    command, no elapsed-time line), and the tput cache built in the background, so the first terminal does not
+#    print "ble/term.sh: updating tput cache". Never overwrites the user's own ble files.
+#  - WP-KCM-POTD-01: a desktop on the image wallpaper plugin with no Image key gets the alpbahOS-Brand path written,
+#    so Settings > Wallpaper opens on the right picture instead of an empty "Günün Resmi" page.
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/alpbahos
+mkdir -p "$STATE"
+
+# 1) X access for the user's own Flatpak apps
+[ -n "$DISPLAY" ] && command -v xhost >/dev/null && xhost "+si:localuser:$(id -un)" >/dev/null 2>&1
+
+# 2) ble.sh defaults + tput cache
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}/blesh/init.sh
+if [ ! -e "$HOME/.blerc" ] && [ ! -e "$cfg" ]; then
+    mkdir -p "$(dirname "$cfg")"
+    cat > "$cfg" <<'BLE'
+# alpbahOS defaults for ble.sh (the terminal's grey suggestions). Edit freely; alpbahOS never overwrites this file.
+bleopt exec_errexit_mark=      # no "[ble: exit 1]" line after a command fails
+bleopt exec_elapsed_mark=      # no "time elapsed" line after long commands
+BLE
+fi
+if [ -r /usr/share/blesh/ble.sh ] && [ ! -e "$STATE/blesh-cache" ]; then
+    ( for t in xterm-256color konsole-256color; do
+          TERM=$t bash --norc --noprofile -c 'source /usr/share/blesh/ble.sh --noattach' >/dev/null 2>&1 </dev/null
+      done; touch "$STATE/blesh-cache" ) &
+fi
+
+# 3) explicit wallpaper path for image-plugin desktops (once)
+if [ ! -e "$STATE/wallpaper-image" ]; then
+    for i in $(seq 1 30); do
+        qdbus org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break; sleep 2
+    done
+    qdbus org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+desktops().forEach(function (d) {
+    if (d.wallpaperPlugin !== "org.kde.image") return;
+    d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    if (!d.readConfig("Image", "")) d.writeConfig("Image", "file:///usr/share/wallpapers/alpbahOS-Brand/");
+});' >/dev/null 2>&1 && touch "$STATE/wallpaper-image"
+fi
+wait
