@@ -1,0 +1,11 @@
+[Unit]
+Description=alpbahOS: fstab disklerinin açılışta bağlanmasını onar (BOOT-LOCALFS-01)
+After=systemd-remount-fs.service
+ConditionPathExists=/etc/fstab
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/alpbahos-disks/yerel-diskler-onar
+
+[Install]
+WantedBy=multi-user.target

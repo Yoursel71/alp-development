@@ -1,0 +1,26 @@
+#!/bin/bash
+# alpbahOS BOOT-LOCALFS-01: make local-fs.target startable again.
+#
+# The LFS book masks tmp.mount (/etc/systemd/system/tmp.mount -> /dev/null; /tmp lives on the root disk and is
+# cleaned by tmpfiles). Calamares' fstab module still wrote "tmpfs /tmp tmpfs ..." when the root disk is an SSD.
+# local-fs.target then Requires= a masked unit, so systemd never starts it: every other fstab line (extra disks
+# with nofail, the user's own entries) is never mounted. Fix: keep the book's choice (no tmpfs /tmp, saves RAM on
+# 4 GiB PCs) and comment the /tmp tmpfs line out once, with a backup. Then mount what fstab lists right away.
+set -u
+FSTAB=/etc/fstab
+MASK=/etc/systemd/system/tmp.mount
+[ -L "$MASK" ] && [ "$(readlink "$MASK")" = /dev/null ] || exit 0
+[ -f "$FSTAB" ] || exit 0
+# active line: field 2 is /tmp and field 3 is tmpfs
+awk '!/^[[:space:]]*#/ && $2 == "/tmp" && $3 == "tmpfs" { found = 1 } END { exit !found }' "$FSTAB" || exit 0
+
+cp -p "$FSTAB" "$FSTAB.alpbahos-yedek" || exit 1
+tmp=$(mktemp "$FSTAB.XXXXXX") || exit 1
+awk '!/^[[:space:]]*#/ && $2 == "/tmp" && $3 == "tmpfs" {
+        print "# alpbahOS (BOOT-LOCALFS-01): tmp.mount is masked, /tmp stays on disk; this line stopped local-fs.target"
+        print "# " $0; next }
+     { print }' "$FSTAB" > "$tmp" && chmod --reference="$FSTAB" "$tmp" && mv "$tmp" "$FSTAB" || { rm -f "$tmp"; exit 1; }
+echo "alpbahOS: /etc/fstab /tmp tmpfs satiri kapatildi (yedek: $FSTAB.alpbahos-yedek)"
+systemctl daemon-reload
+systemctl start --no-block local-fs.target
+exit 0
