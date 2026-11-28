@@ -38,5 +38,11 @@ Known issues and open decisions:
 - INSTALLER-LEGEND-01: partition legend text unreadable in the dark theme.
 - Owner PC zapret switch (from 052) still open.
 
+Later the same day (BOOT-LOCALFS-01 fixed, update 2026.11.28.5, ISO r53e):
+- Cause: /etc/systemd/system/tmp.mount masked (LFS book) + Calamares writes `tmpfs /tmp` for an SSD root -> local-fs.target
+  Requires= a masked unit and is never started. Fix: profiles/disks/ one-time repair service; Calamares fstab.conf tmpOptions off.
+- r53e: ~/alpbahos-r53/iso-yenile-r53e.log; fresh install in QEMU: fstab without /tmp, local-fs.target active.
+- IA upload: ~/alpbahos-r53/ia-r53e-iso.log (item alpbahos-beta-0.9-r53e).
+
 Next single action:
-Find why local-fs.target is not started (check in an installed r53d VM: `systemctl is-active local-fs.target`).
+When the IA upload ends: compare IA md5 with the local file, add the r53e GitHub pre-release notes (no ISO on GitHub).
