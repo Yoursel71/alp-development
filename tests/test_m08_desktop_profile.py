@@ -208,7 +208,8 @@ class LookAndFeelPackageTests(unittest.TestCase):
                          "tek başlatıcı olmalı (Meta tuşu belirsizleşmesin)")
         icon = re.search(r'writeConfig\("icon", "([^"]+)"\)', layout).group(1)
         self.assertTrue((REPO / "branding" / "icons" / "hicolor" / "48x48" / "apps" / f"{icon}.png").exists())
-        self.assertNotIn("/usr/share/wallpapers", layout)
+        # WP-KCM-POTD-01: the layout writes the wallpaper plugin and image path explicitly
+        self.assertIn('writeConfig("Image", "file:///usr/share/wallpapers/alpbahOS-Brand/")', layout)
 
     def test_no_liquid_option_offered(self):
         # D116: Liquid glass release dışı. Yalnız README.md ve liquid-prototype.md (ve switcher'ın
@@ -467,7 +468,10 @@ class AppProfileTests(unittest.TestCase):
         broken["apps"][0]["mime"].append("application/pdf")
         self.assertTrue(any("application/pdf" in e for e in MIMEAPPS.validate(broken)))
         broken = copy.deepcopy(self.profile)
-        broken["apps"][0]["mime"].append("application/x-ms-dos-executable")
+        # D189: .exe types are now handled by the .exe helper; use whatever MIME type is still excluded
+        # (no excluded entry has a MIME type left, so add a synthetic one to exercise the check)
+        broken["dahil_degil"].append({"ihtiyac": "Test", "desktop": "", "mime": ["application/x-alpbahos-test"]})
+        broken["apps"][0]["mime"].append("application/x-alpbahos-test")
         self.assertTrue(any("dahil olmayan" in e for e in MIMEAPPS.validate(broken)))
 
     def test_master_plan_needs_covered(self):
@@ -475,7 +479,7 @@ class AppProfileTests(unittest.TestCase):
         needs |= {p["ihtiyac"] for p in self.profile["dahil_degil"]}
         for need in ("Dosyalar", "Terminal", "Not Defteri", "PDF", "Görseller", "Arşivler", "Ekran görüntüsü",
                      "Medya", "Hesap makinesi", "Sistem ve disk", "Tarayıcı", "Ofis", "Mağaza",
-                     "Windows uygulamaları", "Oyun"):
+                     "Windows programları (.exe/.msi)", "Oyun"):
             self.assertIn(need, needs)
 
     def test_dock_launchers_resolve(self):
