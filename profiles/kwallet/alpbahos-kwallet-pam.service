@@ -1,0 +1,11 @@
+[Unit]
+Description=alpbahOS: KWallet girişte açılsın (pam_kwallet5, WIFI-SECRETS-01)
+After=systemd-remount-fs.service
+ConditionPathExists=/etc/pam.d/sddm
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/alpbahos-kwallet/kwallet-pam-onar
+
+[Install]
+WantedBy=multi-user.target

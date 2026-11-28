@@ -1,0 +1,19 @@
+#!/bin/bash
+# alpbahOS (WIFI-SECRETS-01, part 2): open KWallet with the login password at a normal SDDM login.
+# The BLFS /etc/pam.d/sddm has no pam_kwallet5 (only sddm-autologin has it), so the wallet stayed locked: apps that
+# keep secrets there (browsers, Discord, plasma-nm before WIFI-SECRETS-01) asked again or failed. This adds the same
+# two optional lines as sddm-autologin, once, with a backup. "-auth optional" cannot block a login.
+set -u
+PAMF=${PAMF:-/etc/pam.d/sddm}
+MOD=${MOD:-/usr/lib/security/pam_kwallet5.so}
+[ -f "$PAMF" ] && [ -f "$MOD" ] || exit 0
+grep -q 'pam_kwallet5' "$PAMF" && exit 0
+grep -qE '^auth[[:space:]]+include[[:space:]]+system-auth' "$PAMF" || exit 0
+grep -qE '^session[[:space:]]+include[[:space:]]+system-session' "$PAMF" || exit 0
+cp -p "$PAMF" "$PAMF.alpbahos-yedek" || exit 1
+tmp=$(mktemp "$PAMF.XXXXXX") || exit 1
+awk '{ print }
+     /^auth[[:space:]]+include[[:space:]]+system-auth/ { print "-auth     optional       pam_kwallet5.so    # alpbahOS WIFI-SECRETS-01" }
+     /^session[[:space:]]+include[[:space:]]+system-session/ { print "-session  optional       pam_kwallet5.so auto_start    # alpbahOS WIFI-SECRETS-01" }' \
+    "$PAMF" > "$tmp" && chmod --reference="$PAMF" "$tmp" && mv "$tmp" "$PAMF" || { rm -f "$tmp"; exit 1; }
+echo "alpbahOS: $PAMF icine pam_kwallet5 eklendi (yedek: $PAMF.alpbahos-yedek)"
