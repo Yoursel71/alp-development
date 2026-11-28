@@ -44,5 +44,7 @@ Later the same day (BOOT-LOCALFS-01 fixed, update 2026.11.28.5, ISO r53e):
 - r53e: ~/alpbahos-r53/iso-yenile-r53e.log; fresh install in QEMU: fstab without /tmp, local-fs.target active.
 - IA upload: ~/alpbahos-r53/ia-r53e-iso.log (item alpbahos-beta-0.9-r53e).
 
+- r53e published: IA md5 fa0aa539ebb3713ec4a0bbc6ff9fb116 = local; GitHub pre-release beta-0.9-r53e-20261128; README/site links -> r53e.
+
 Next single action:
-When the IA upload ends: compare IA md5 with the local file, add the r53e GitHub pre-release notes (no ISO on GitHub).
+Real-hardware install from r53e (owner); owner PC reboot to confirm BOOT-LOCALFS-01 without the old drop-in.

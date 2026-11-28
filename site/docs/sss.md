@@ -2,7 +2,7 @@
 
 ## alpbahOS'u indirebilir miyim?
 
-Evet. En yeni beta test ISO'su R53d, [Internet Archive'da](https://archive.org/details/alpbahos-beta-0.9-r53d) tek dosya olarak duruyor; önceki sürümler GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases) olarak var. İndirme ve doğrulama adımları [Başlarken](/baslarken) sayfasında.
+Evet. En yeni beta test ISO'su R53e, [Internet Archive'da](https://archive.org/details/alpbahos-beta-0.9-r53e) tek dosya olarak duruyor; önceki sürümler GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases) olarak var. İndirme ve doğrulama adımları [Başlarken](/baslarken) sayfasında.
 
 ## Windows'un yanına kurabilir miyim?
 

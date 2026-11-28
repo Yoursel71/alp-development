@@ -3,15 +3,15 @@
 alpbahOS'u USB bellekten açıp diske kurmadan deneyebilir, beğenirsen grafik kurulum programıyla kurabilirsin.
 
 ::: tip Beta 0.9
-En yeni test ISO'su **R53d** (27 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53d). Sürüm notları GitHub'da: [R53d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53d-20261127). Kararlı sürüm henüz yok; kurmadan önce önemli verilerini yedekle.
+En yeni test ISO'su **R53e** (28 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53e). Sürüm notları GitHub'da: [R53e](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53e-20261128). Kararlı sürüm henüz yok; kurmadan önce önemli verilerini yedekle.
 :::
 
 ## ISO'yu indirme ve doğrulama
 
-1. [Internet Archive sayfasından](https://archive.org/details/alpbahos-beta-0.9-r53d) `alpbahos-beta-0.9-2026-11-27-r53d.iso` dosyasını indir (6,3 GB, tek dosya; sayfada torrent bağlantısı da var). Aynı sayfada bütün alpbahOS duvar kâğıtları da zip olarak var.
-2. Dosyayı doğrula. `sha256sum alpbahos-beta-0.9-2026-11-27-r53d.iso` çıktısı şu olmalı:
-   `6a3e8d499c30cf5564de91fc238e5b94ab67d236f57e09e9346f8b88bbc864ef`
-   Windows'ta: `certutil -hashfile alpbahos-beta-0.9-2026-11-27-r53d.iso SHA256`.
+1. [Internet Archive sayfasından](https://archive.org/details/alpbahos-beta-0.9-r53e) `alpbahos-beta-0.9-2026-11-28-r53e.iso` dosyasını indir (6,3 GB, tek dosya; sayfada torrent bağlantısı da var). Bütün alpbahOS duvar kâğıtları zip olarak [R53d sayfasında](https://archive.org/details/alpbahos-beta-0.9-r53d).
+2. Dosyayı doğrula. `sha256sum alpbahos-beta-0.9-2026-11-28-r53e.iso` çıktısı şu olmalı:
+   `b87e8e480663d82348dc92fb7235277971466e169b94c12b84f2f67faa4f2b8d`
+   Windows'ta: `certutil -hashfile alpbahos-beta-0.9-2026-11-28-r53e.iso SHA256`.
 
 ::: warning R53c kurduysan
 İlk iş terminalde bir kez `sudo alpbahos-update` yaz (ya da menüden **alpbahOS Güncelleme**). R53c'de güncelleme bildirimi yok; bundan sonra yeni güncellemeler oturum açınca bildirilir.
