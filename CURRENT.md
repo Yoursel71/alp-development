@@ -6,6 +6,7 @@ asistan is the only agent on this project (D100). Decisions were re-done on 2026
 
 ## Current state (2026-11-28)
 
+- **Update 2026.11.28.7 (sequence 19):** Dolphin opens Windows shares (SMB-01: Samba 4.25.1 client libs, KDSoap, kio-extras smb).
 - **Update 2026.11.28.6 (sequence 18):** password-protected Wi-Fi connects from the panel (WIFI-SECRETS-01: system connections + polkit rule, pam_kwallet5 at normal login). Autonomous maintenance log: docs/handoffs/claude/054-otonom-bakim-2026-11-28.md.
 - **Two repos (D194, 2026-11-28):** this repo is now Yoursel71/alp-development; the public Yoursel71/alpbahOS has README, docs site (Pages moved there, same URL), release notes r53c-r53e, the update channel `system-updates-v1` (re-uploaded, `alpbahos-update --check` verified against it) and `devlog/`.
 - **Update 2026.11.28.5 (sequence 17):** fstab disks mount at boot again (BOOT-LOCALFS-01 fixed: masked tmp.mount vs Calamares' tmpfs /tmp line; one-time repair service + installer fstab.conf), Splash Screen preview. ISO r53e (`alpbahos-beta-0.9-2026-11-28-r53e.iso`, sha256 `b87e8e48…4f2b8d`) respun from r53d with updates through .5; fresh install checked in QEMU; Internet Archive item `alpbahos-beta-0.9-r53e` (md5 `fa0aa539…` = local), GitHub pre-release `beta-0.9-r53e-20261128` (notes + .sha256 only).
