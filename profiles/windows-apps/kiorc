@@ -1,0 +1,5 @@
+# alpbahOS (WINEXE-02, 2026-11-28): opening an executable file (a Windows .exe, a script) opens it with its
+# associated application (the .exe helper, an editor) instead of first asking "Bu dosyayı başlatmak ister misiniz?".
+# Windows switchers double-click an .exe and expect one dialog, not two; scripts are not run by a double click.
+[Executable scripts]
+behaviourOnLaunch=open

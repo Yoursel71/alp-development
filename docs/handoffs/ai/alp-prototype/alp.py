@@ -5378,8 +5378,12 @@ def _doctor_checks(paths: Paths) -> list[tuple[str, str, str, str | None]]:
     except Exception:  # noqa: BLE001 - a check must never break the report
         pass
 
-    # 2. disk
-    for mount in ("/", str(Path.home())):
+    # 2. disk (not in the live session: its root is a small RAM overlay, nothing the user should fix)
+    try:
+        live = "rd.live.image" in Path("/proc/cmdline").read_text().split()
+    except OSError:
+        live = False
+    for mount in (() if live else ("/", str(Path.home()))):
         try:
             st = os.statvfs(mount)
         except OSError:
@@ -5449,7 +5453,9 @@ def _doctor_checks(paths: Paths) -> list[tuple[str, str, str, str | None]]:
         r = run(["systemctl", *scope, "--failed", "--no-legend", "--plain"])
         for line in (r.stdout.splitlines() if r else []):
             unit = line.split()[0] if line.split() else ""
-            if unit and not unit.startswith("app-"):  # app-*: closed desktop apps, not services
+            # app-*: closed desktop apps; drkonqi-coredump-pickup: KDE's crash-report pickup times out at login on
+            # this base (R54-MISC-01), harmless and nothing the user can fix
+            if unit and not unit.startswith("app-") and not unit.startswith("drkonqi-coredump-pickup"):
                 failed.append(unit + (" (kullanıcı)" if scope else ""))
     if failed:
         rows.append(("uyari", "Başarısız servisler", ", ".join(failed[:6]) + (" ..." if len(failed) > 6 else ""),
