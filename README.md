@@ -10,10 +10,11 @@ alpbahOS is a Turkish desktop Linux system built from Linux From Scratch (LFS) f
 
 ## Status
 
-alpbahOS is a **beta**; there is no stable release yet. Test ISOs are on the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c) (from R53 on, one file); R52 and earlier are split into parts in GitHub *pre-releases*.
+alpbahOS is a **beta**; there is no stable release yet. Test ISOs are on the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53d) (from R53 on, one file); R52 and earlier are split into parts in GitHub *pre-releases*.
 
 | Round | Date | What changed |
 |---|---|---|
+| [R53d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53d-20261127) ([Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53d)) | 2026-11-27 | R53c with all signed updates up to 2026.11.27.6 applied: update notifier, `.exe` helper, step-by-step Welcome, Oyun Modu, Sistem Kontrolü, Dolphin MTP/SFTP, Discord/Roblox access in Türkiye |
 | [R53c](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126) ([Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c)) | 2026-11-26 | File previews (KIO thumbnails), Bluetooth audio (PipeWire bluez5 + SBC), CJK fonts, Bash with ble.sh as the default shell, installer writes the host name, fastfetch brand logo, sharper 1080p wallpapers, `ssh`, `lspci`, `lsusb`, `nano`, `htop`, exFAT tools |
 | [R52](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r52-all-fixes-20261125) | 2026-11-25 | "Install alongside Windows" on UEFI/GPT disks, lossless 4K wallpapers, signed system updater |
 | [R51d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r51d-rebuilt-20261125) | 2026-11-25 | Video wallpapers, disk encryption page in the installer, Turkish Plymouth passphrase box |
@@ -24,15 +25,16 @@ alpbahOS is a **beta**; there is no stable release yet. Test ISOs are on the [In
 - QEMU (BIOS and UEFI): live session, installs (MSDOS and GPT, LUKS), installed boot, printing, the Welcome app.
 - Real PC (Ryzen 7 5700, RTX 5060, 2026-11-13 → 11-25): USB boot, install, NVIDIA proprietary driver (`alp install nvidia`), Plasma Wayland, sound, wired network, Wi-Fi (ASUS USB-N14 / RT5372, 2026-11-27), Bluetooth audio (after the R53 fix), Steam (Flatpak), daily use of an R52 install.
 
-**Known gaps** (full list in [docs/BACKLOG.md](docs/BACKLOG.md)): no NVIDIA video decode (nvidia-vaapi-driver), Dolphin cannot open phones (MTP), Windows shares (SMB) or SFTP yet, the system `ffmpeg` has no H.264/VP9 encoder (screen recording fails), no Secure Boot.
+**Known gaps** (full list in [docs/BACKLOG.md](docs/BACKLOG.md)): no NVIDIA video decode (nvidia-vaapi-driver), no Windows shares (SMB) in Dolphin yet, the system `ffmpeg` has no H.264/VP9 encoder (screen recording fails), no Secure Boot.
 
 ## Download and install
 
-1. Download the newest ISO from the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c): `alpbahos-beta-0.9-2026-11-25-r53c.iso` (6.3 GB, one file; there is also a torrent link).
-2. Check the file: `sha256sum alpbahos-beta-0.9-2026-11-25-r53c.iso` must print `877465bc8102d0433d2322e64531558572b5a1d7c1be05ae4c1e2b2fce2c29bf` (also in the `.sha256` file next to it).
-3. Release notes for each round are on GitHub ([R53c](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126)); from R53 on the ISO itself is only on the Internet Archive. Older rounds (R52 and before) have their ISO split into ~1.9 GB parts in their [GitHub pre-release](https://github.com/Yoursel71/alpbahOS/releases); join them with `birlestir.sh` or `birlestir.bat`.
+1. Download the newest ISO from the [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53d): `alpbahos-beta-0.9-2026-11-27-r53d.iso` (6.3 GB, one file; there is also a torrent link). The same page has a zip with all alpbahOS wallpapers.
+2. Check the file: `sha256sum alpbahos-beta-0.9-2026-11-27-r53d.iso` must print `6a3e8d499c30cf5564de91fc238e5b94ab67d236f57e09e9346f8b88bbc864ef` (also in the `.sha256` file next to it).
+3. Release notes for each round are on GitHub ([R53d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53d-20261127)); from R53 on the ISO itself is only on the Internet Archive. Older rounds (R52 and before) have their ISO split into ~1.9 GB parts in their [GitHub pre-release](https://github.com/Yoursel71/alpbahOS/releases); join them with `birlestir.sh` or `birlestir.bat`.
 4. Write it to a USB stick (for example with Ventoy or KDE ISO Image Writer) and boot from it. Secure Boot must be off.
 5. Start the installer from the desktop. Back up your data first; the installer can erase or resize disks.
+6. Installed **R53c** earlier? Run `sudo alpbahos-update` once: R53c has no update notifier; after that, new updates are announced at login.
 
 ## Using alpbahOS
 

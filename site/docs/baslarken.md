@@ -3,15 +3,19 @@
 alpbahOS'u USB bellekten açıp diske kurmadan deneyebilir, beğenirsen grafik kurulum programıyla kurabilirsin.
 
 ::: tip Beta 0.9
-En yeni test ISO'su **R53c** (26 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53c). Sürüm notları GitHub'da: [R53c](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53c-20261126). Kararlı sürüm henüz yok; kurmadan önce önemli verilerini yedekle.
+En yeni test ISO'su **R53d** (27 Kasım 2026): [Internet Archive](https://archive.org/details/alpbahos-beta-0.9-r53d). Sürüm notları GitHub'da: [R53d](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53d-20261127). Kararlı sürüm henüz yok; kurmadan önce önemli verilerini yedekle.
 :::
 
 ## ISO'yu indirme ve doğrulama
 
-1. [Internet Archive sayfasından](https://archive.org/details/alpbahos-beta-0.9-r53c) `alpbahos-beta-0.9-2026-11-25-r53c.iso` dosyasını indir (6,3 GB, tek dosya; sayfada torrent bağlantısı da var).
-2. Dosyayı doğrula. `sha256sum alpbahos-beta-0.9-2026-11-25-r53c.iso` çıktısı şu olmalı:
-   `877465bc8102d0433d2322e64531558572b5a1d7c1be05ae4c1e2b2fce2c29bf`
-   Windows'ta: `certutil -hashfile alpbahos-beta-0.9-2026-11-25-r53c.iso SHA256`.
+1. [Internet Archive sayfasından](https://archive.org/details/alpbahos-beta-0.9-r53d) `alpbahos-beta-0.9-2026-11-27-r53d.iso` dosyasını indir (6,3 GB, tek dosya; sayfada torrent bağlantısı da var). Aynı sayfada bütün alpbahOS duvar kâğıtları da zip olarak var.
+2. Dosyayı doğrula. `sha256sum alpbahos-beta-0.9-2026-11-27-r53d.iso` çıktısı şu olmalı:
+   `6a3e8d499c30cf5564de91fc238e5b94ab67d236f57e09e9346f8b88bbc864ef`
+   Windows'ta: `certutil -hashfile alpbahos-beta-0.9-2026-11-27-r53d.iso SHA256`.
+
+::: warning R53c kurduysan
+İlk iş terminalde bir kez `sudo alpbahos-update` yaz (ya da menüden **alpbahOS Güncelleme**). R53c'de güncelleme bildirimi yok; bundan sonra yeni güncellemeler oturum açınca bildirilir.
+:::
 
 R52 ve önceki sürümler GitHub'daki [ön sürümlerde](https://github.com/Yoursel71/alpbahOS/releases) 1,9 GB'lık parçalar halindedir: bütün `.part` dosyalarını ve `birlestir` dosyalarını aynı klasöre indir, Windows'ta `birlestir.bat`, Linux'ta `birlestir.sh` çalıştır.
 

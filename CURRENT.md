@@ -1,10 +1,14 @@
 # alpbahOS — Current state
 
-Last updated: 2026-11-26
+Last updated: 2026-11-28
 
 asistan is the only agent on this project (D100). Decisions were re-done on 2026-11-06 in a 50-question review; see [docs/DECISIONS.md](docs/DECISIONS.md). History is in [docs/WORKLOG.md](docs/WORKLOG.md), [docs/handoffs/ai/](docs/handoffs/ai/) and [docs/archive/](docs/archive/).
 
-## Current state (2026-11-26)
+## Current state (2026-11-28)
+
+- **Updates 2026.11.27.3 → 2026.11.28.2 (sequence 9-14)** and **ISO r53d** (2026-11-27/28, owner's 20-question round, D189-D192). Rows in [docs/BACKLOG.md](docs/BACKLOG.md): APP-NOTES-01, ALP-UX-02 (`alp search` everywhere + cache, Turkish `alp info`, one-command `sudo alp upgrade`, Turkish command words), UPDATE-DELTA-01 (the updater skips archives already installed; source now in `profiles/updates/system-update.py`), WINEXE-01/02 (`.exe` helper, no extra KIO prompt), NTFS-HIBER-01, GAMEMODE-01 (Feral GameMode 1.8.2 + Oyun Modu), ALP-DOCTOR-01 (Sistem Kontrolü), SHOT-CLIP-01, WELCOME-03 (7-step Welcome), ZAPRET-01 (on for everyone), LOGO-ICON-02 (new app icon). **r53d** = r53c + updates up to 2026.11.27.6, respun with `scripts/updates/iso-yenile.sh` (no rebuild), sha256 `6a3e8d49…bc864ef`, on the Internet Archive (`alpbahos-beta-0.9-r53d`, md5 checked against the local file) with a wallpapers zip; GitHub pre-release [beta-0.9-r53d-20261127](https://github.com/Yoursel71/alpbahOS/releases/tag/beta-0.9-r53d-20261127) has notes and the `.sha256` only. The r53c pages (GitHub, Internet Archive) now tell R53c users to run `sudo alpbahos-update` once. QEMU UEFI live boot of r53d: desktop reached; install from r53d not run. The owner's PC is at 2026.11.28.2.
+
+## Earlier state (2026-11-26)
 
 - **Real Wi-Fi (2026-11-27):** an ASUS USB-N14 (Ralink RT5372, `rt2800usb` + `rt2870.bin`, both in the image) joined the owner's WPA2 network on the R53 PC: 130 Mbit/s link, HTTP through `wlp2s0f0u5`, no USB errors afterwards. On two other USB ports (1-9, 3-2) the stick dropped with `error -71` / descriptor `error -110` (power/port problem, not the driver). First real Wi-Fi record.
 - **Updates 2026.11.26.2 and .3 (sequence 3, 4), same day:** a graphical alpbahOS Güncelleme (`profiles/updates/alpbahos-update-gui`, kdialog + pkexec; shows what is new, installs, offers logout), a login check that notifies with "Şimdi güncelle" and reminds every 4 hours (`update-notify`, `/etc/xdg/autostart`), and an alp terminal spinner with elapsed time during catalog check, Flathub/Debian lookup, download, build and install (ALP-SPINNER-01). The owner installed .2 through the new window, then .3. Superseded archives are dropped by `make-update.py` and removed from the release.

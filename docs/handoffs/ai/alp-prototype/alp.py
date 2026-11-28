@@ -5493,10 +5493,17 @@ def cmd_doctor(paths: Paths, window: bool = False) -> int:
                else f"{problems} sorun, {warnings} uyarı. Okların yanındaki komutlar düzeltir.")
     text = "\n".join(lines) + "\n\n" + summary + "\n"
     if window and shutil.which("kdialog"):
-        tmp = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "alpbahos-sistem-kontrolu.txt"
-        tmp.write_text("alpbahOS Sistem Kontrolü\n\n" + text, encoding="utf-8")
-        subprocess.run(["kdialog", "--title", "Sistem Kontrolü", "--textbox", str(tmp), "820", "520"], check=False)
-        tmp.unlink(missing_ok=True)
+        import html
+        hue = {"ok": "#35d07f", "uyari": "#f5a623", "hata": "#ff6575"}
+        rows_html = "".join(
+            f'<tr><td style="color:{hue[st]};font-size:16px;padding-right:8px"><b>{mark[st]}</b></td>'
+            f'<td style="padding-right:14px"><b>{html.escape(t)}</b></td><td>{html.escape(d)}'
+            + (f'<br><span style="color:#8ea2af">→ {html.escape(fx)}</span>' if fx else "") + "</td></tr>"
+            for st, t, d, fx in rows)
+        color = "#35d07f" if not problems and not warnings else ("#ff6575" if problems else "#f5a623")
+        body = (f'<h3>alpbahOS Sistem Kontrolü</h3><table cellspacing="6">{rows_html}</table>'
+                f'<p style="color:{color}"><b>{html.escape(summary)}</b></p>')
+        subprocess.run(["kdialog", "--title", "Sistem Kontrolü", "--msgbox", body], check=False)
     else:
         print(text, end="")
     return 1 if problems else 0

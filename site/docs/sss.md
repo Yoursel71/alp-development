@@ -2,7 +2,7 @@
 
 ## alpbahOS'u indirebilir miyim?
 
-Evet. En yeni beta test ISO'su R53c, [Internet Archive'da](https://archive.org/details/alpbahos-beta-0.9-r53c) tek dosya olarak duruyor; önceki sürümler GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases) olarak var. İndirme ve doğrulama adımları [Başlarken](/baslarken) sayfasında.
+Evet. En yeni beta test ISO'su R53d, [Internet Archive'da](https://archive.org/details/alpbahos-beta-0.9-r53d) tek dosya olarak duruyor; önceki sürümler GitHub'da [ön sürüm](https://github.com/Yoursel71/alpbahOS/releases) olarak var. İndirme ve doğrulama adımları [Başlarken](/baslarken) sayfasında.
 
 ## Windows'un yanına kurabilir miyim?
 
@@ -26,7 +26,7 @@ Henüz değil. Kurmadan önce BIOS/UEFI ayarlarından Secure Boot'u kapat.
 
 ## Hata nasıl bildirilir?
 
-[GitHub sorunlar sayfasında](https://github.com/Yoursel71/alpbahOS/issues) cihazını, kullandığın sürümü (örneğin R53c) ve sorunu yeniden oluşturma adımlarını yaz. Parola veya kişisel bilgileri ekleme.
+[GitHub sorunlar sayfasında](https://github.com/Yoursel71/alpbahOS/issues) cihazını, kullandığın sürümü (örneğin R53d ve `alpbahos-update --check` çıktısı) ve sorunu yeniden oluşturma adımlarını yaz. Parola veya kişisel bilgileri ekleme.
 
 ## Canlı USB bilgisayarımın diskini değiştirir mi?
 
