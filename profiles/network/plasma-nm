@@ -1,0 +1,5 @@
+# alpbahOS (WIFI-SECRETS-01): new connections are system connections; the password is kept by NetworkManager
+# (polkit rule 50-alpbahos-networkmanager.rules lets the desktop user save them). With the plasma-nm default
+# (password in KWallet) password-protected Wi-Fi failed when the wallet did not open at login.
+[General]
+SystemConnectionsByDefault=true

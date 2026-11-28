@@ -1,0 +1,10 @@
+// alpbahOS (WIFI-SECRETS-01): the local, active desktop user of the "wheel" group (the account the installer creates)
+// may save Wi-Fi/network connections for the whole system without an admin password, as on Windows.
+// plasma-nm creates system connections (/etc/xdg/plasma-nm SystemConnectionsByDefault=true), so Wi-Fi passwords live
+// in NetworkManager, not in KWallet: an unopened wallet no longer breaks password-protected Wi-Fi.
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.NetworkManager.settings.modify.system" &&
+        subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});
