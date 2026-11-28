@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build and sign the next alpbahOS system update (channel: GitHub release `system-updates-v1`).
+"""Build and sign the next alpbahOS system update (channel: GitHub release `system-updates-v1` in the public
+showcase repo Yoursel71/alpbahOS, D194; the dev repo is Yoursel71/alp-development).
 
 Replaces new ISOs for small rounds (owner, 2026-11-26): changes reach installed systems through
 `alpbahos-update` / "alpbahOS Güncelleme". Every manifest is cumulative: it keeps the files of the live manifest
