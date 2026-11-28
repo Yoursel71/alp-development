@@ -84,7 +84,7 @@ Window {
         Column {
             x: 24; y: 28; spacing: 6
             Image {
-                source: "mark.png"   // LOGO-ICON-02: the app icon tile (branding/icons/hicolor/128x128/apps/alpbahos.png)
+                source: "mark.png"   // LOGO-ICON-03: the original alpbahOS mark (branding/icons/build_app_icon.py)
                 width: 48; height: 48
                 smooth: true; mipmap: true
             }
