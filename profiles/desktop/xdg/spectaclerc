@@ -3,3 +3,7 @@
 [General]
 clipboardGroup=PostScreenshotCopyImage
 autoSaveImage=true
+
+# Spectacle format 2 is MP4 (H.264), which this FFmpeg build can encode.
+[VideoSave]
+preferredVideoFormat=2
