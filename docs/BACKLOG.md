@@ -8,6 +8,7 @@ Statuses: **Not started**, **In progress**, **Partial**, **Done**, **Blocked**. 
 
 | ID | Task | Depends on | Acceptance | Status | Decision |
 |---|---|---|---|---|---|
+| MINI-01 | alpbahOS Minimal edition: LXQt on X11, separate ISO, edition-aware update channel ([plan](MINIMAL-EDITION-PLAN.md)) | owner's start; P5 before the first ISO | Every row of the plan's section 7 passes, owner approves the look and the real-PC row | Not started (plan approved 2026-11-30; start on the owner's word) | D195 |
 | R54-PKG-01 | Turn the R52/R53 overlay files into alp recipes (kio-extras thumbnails, sbc, pipewire bluez5, noto-sans-cjk, ble.sh, exfatprogs, pciutils, usbutils, nano, htop, openssh) | R53 | `alp list` shows each; overlay step in `build-r53.sh` removed; ISO rows I1/I2 PASS | Not started | D141 |
 | R54-WPKCM-01 | WP-KCM-POTD-01: Settings > Wallpaper opens on "Günün Resmi" with an empty page on a clean install (desktop is right) | R53 | write `Image=` explicitly in the LNF layout or first-login script; KCM shows "Görsel" with the brand selected ([evidence](verification/round-53-2026-11-25/guest-appletsrc-r53b.txt)) | Not started | D114 |
 | R54-SHELL-01 | BLESH-FIRSTRUN-01 (first terminal prints the ble.sh tput cache line) and LIVE-BASHRC-01 (live user created before the overlay: plain prompt) | R53 | first terminal of a new user and of the live user show the alpbahOS prompt and no ble.sh message | Not started | D187 |

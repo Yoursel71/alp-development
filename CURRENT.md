@@ -1,11 +1,12 @@
 # alpbahOS — Current state
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 asistan is the only agent on this project (D100). Decisions were re-done on 2026-11-06 in a 50-question review; see [docs/DECISIONS.md](docs/DECISIONS.md). History is in [docs/WORKLOG.md](docs/WORKLOG.md), [docs/handoffs/ai/](docs/handoffs/ai/) and [docs/archive/](docs/archive/).
 
 ## Current state (2026-11-29)
 
+- **Minimal edition plan (2026-11-30, D195):** the owner wants a separate alpbahOS Minimal edition (LXQt on X11, its own ISO). Plan [docs/MINIMAL-EDITION-PLAN.md](docs/MINIMAL-EDITION-PLAN.md) approved with the defaults (alpbahOS Minimal, Openbox, no preinstalled LibreOffice); work starts on the owner's word; nothing built yet (MINI-01).
 - **Update 2026.11.29.1 (sequence 20):** Spectacle defaults to MP4 screen recording. FFmpeg 9.0.1 now encodes H.264 with libx264. Spectacle recorded a 10.82 s H.264 MP4 in a fresh KDE test session, and the signed update passed both the R52 and installed-system overlay tests. [Maintenance record](docs/handoffs/claude/054-otonom-bakim-2026-11-28.md#tur-9-2026-11-29).
 - **Update 2026.11.28.7 (sequence 19):** Dolphin opens Windows shares (SMB-01: Samba 4.25.1 client libs, KDSoap, kio-extras smb).
 - **Update 2026.11.28.6 (sequence 18):** password-protected Wi-Fi connects from the panel (WIFI-SECRETS-01: system connections + polkit rule, pam_kwallet5 at normal login). Autonomous maintenance log: docs/handoffs/claude/054-otonom-bakim-2026-11-28.md.
